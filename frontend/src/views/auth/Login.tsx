@@ -1,6 +1,6 @@
 import { useState, type FormEvent, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Mail, Lock, Eye, EyeOff, AlertCircle, LogIn } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, AlertCircle, LogIn, User } from 'lucide-react';
 import LayoutAuth from './LayoutAuth';
 import { useAuth } from '../../context/AuthContext';
 import styles from './AuthForm.module.css';
@@ -151,6 +151,16 @@ export default function Login() {
             </>
           )}
         </button>
+
+        <div>
+            <b>Account Membro</b><br></br>
+            email: member@example.com <br></br> password: password
+        </div>
+
+        <div>
+            <b>Account Bibliotecario</b><br></br>
+            email: librarian@example.com <br></br> password: password
+        </div>
 
         <div className={styles.footer}>
           Non hai ancora un account?
