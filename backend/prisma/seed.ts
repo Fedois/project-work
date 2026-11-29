@@ -17,6 +17,7 @@ interface BookSeed {
   category: Category;
   description?: string;
   pages?: number;
+  isFeatured?: boolean;
 }
 
 const books: BookSeed[] = [
@@ -29,6 +30,7 @@ const books: BookSeed[] = [
     description:
       "Un thriller medievale ambientato in un monastero del XIV secolo, dove una serie di misteriose morti sconvolge la comunità monastica.",
     pages: 502,
+    isFeatured: true,
   },
   {
     title: "Dune",
@@ -39,6 +41,7 @@ const books: BookSeed[] = [
     description:
       "Un capolavoro della fantascienza ambientato su Arrakis, il pianeta desertico dove si produce la preziosa spezia melange.",
     pages: 688,
+    isFeatured: true,
   },
   {
     title: "Il Signore degli Anelli",

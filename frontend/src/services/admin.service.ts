@@ -38,6 +38,7 @@ export interface BookFormData {
   coverImagePath?: string;
   description?: string;
   pages?: number | null;
+  isFeatured?: boolean;
 }
 
 // Stats Management

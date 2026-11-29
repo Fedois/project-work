@@ -42,6 +42,7 @@ export interface CreateBookDTO {
   coverImagePath?: string | null;
   description?: string | null;
   pages?: number | null;
+  isFeatured?: boolean | null;
 }
 
 export async function adminCreateBook(data: CreateBookDTO) {
@@ -56,6 +57,7 @@ export async function adminCreateBook(data: CreateBookDTO) {
       coverImagePath: data.coverImagePath?.trim() || null,
       description: data.description?.trim() || null,
       pages: data.pages ? Number(data.pages) : null,
+      isFeatured: Boolean(data.isFeatured),
     },
   });
   return { status: "ok" as const, book };
@@ -88,6 +90,9 @@ export async function adminUpdateBook(id: string, data: UpdateBookDTO) {
       }),
       ...(data.pages !== undefined && {
         pages: data.pages ? Number(data.pages) : null,
+      }),
+      ...(data.isFeatured !== undefined && {
+        isFeatured: Boolean(data.isFeatured),
       }),
     },
   });

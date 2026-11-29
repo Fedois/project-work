@@ -14,7 +14,7 @@ export async function getDashboardStats(req: Request, res: Response, next: NextF
 // Books Management
 export async function createBook(req: Request, res: Response, next: NextFunction) {
   try {
-    const { title, author, category, isbn, publicationDate, quantity, coverImagePath, description, pages } = req.body;
+    const { title, author, category, isbn, publicationDate, quantity, coverImagePath, description, pages, isFeatured } = req.body;
 
     if (!title || !author || !category || !publicationDate || quantity === undefined) {
       res.status(400).json({
@@ -25,7 +25,7 @@ export async function createBook(req: Request, res: Response, next: NextFunction
     }
 
     const result = await adminService.adminCreateBook({
-      title, author, category, isbn, publicationDate, quantity, coverImagePath, description, pages,
+      title, author, category, isbn, publicationDate, quantity, coverImagePath, description, pages, isFeatured,
     });
     res.status(201).json(result);
   } catch (error: any) {

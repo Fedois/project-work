@@ -11,10 +11,10 @@ export default function Home() {
     const [books, setBooks] = useState<Book[]>([]);
 
     useEffect(() => {
-        // add books in evidence from backend (sorted by rating)
-        getBooks({ sortBy: 'rating' })
-            .then((books) => {
-                setBooks(books);
+        // Get books with isFeatured = true
+        getBooks({ featured: true, sortBy: 'rating' })
+            .then((featuredBooks) => {
+                setBooks(featuredBooks);
             })
             .catch((err) => {
                 console.error('Errore nel recupero dei libri in evidenza:', err);

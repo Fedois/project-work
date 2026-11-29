@@ -32,6 +32,7 @@ erDiagram
 		text isbn  "Nullable"  
 		int4 quantity  ""  
 		Category category  "FANTASY, THRILLER, HORROR, DRAMA, COMEDY, ACTION, ADVENTURE, SCI_FI, MYSTERY, ROMANCE, BUSINESS, OTHER"  
+		boolean isFeatured
 		timestamp createdAt  ""  
 		timestamp updatedAt  ""  
 		text coverImagePath  "Nullable"  

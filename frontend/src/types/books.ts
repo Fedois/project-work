@@ -37,6 +37,7 @@ export interface Book {
   publicationDate?: Date | string | null;
   quantity: number;
   category: Category;
+  isFeatured?: boolean;
   description?: string | null;
   pages?: number | null;
   rating?: number | null;

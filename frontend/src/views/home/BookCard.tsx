@@ -75,14 +75,12 @@ export default function BookCard({ book }: BookCardProps) {
           <p className={styles.author}>{book.author}</p>
 
           {/* Rating */}
-          {book.rating && (
-            <div className={styles.rating} aria-label={`Valutazione: ${book.rating} su 5`}>
-              <Star size={12} fill="currentColor" />
-              <span>{book.rating.toFixed(1)}</span>
-              <span className={styles.ratingDot}>·</span>
-              {book.pages && <span className={styles.pages}>{book.pages} pag.</span>}
-            </div>
-          )}
+          <div className={styles.rating} aria-label={`Valutazione: ${book.rating} su 5`}>
+            <Star size={12} fill="currentColor" />
+            <span>{book.rating ? book.rating.toFixed(1) : '5.0'}</span>
+            <span className={styles.ratingDot}>·</span>
+            {book.pages && <span className={styles.pages}>{book.pages} pag.</span>}
+          </div>
 
           {/* CTA */}
           <button className={styles.ctaBtn} aria-label={`Prenota ${book.title}`}>

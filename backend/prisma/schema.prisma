@@ -61,6 +61,7 @@ model Book {
   publicationDate DateTime      
   quantity        Int           @default(1)
   category        Category
+  isFeatured      Boolean       @default(false)
   loans           Loan[]
   reservations    Reservation[]
   feedbacks       Feedback[]

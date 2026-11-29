@@ -5,6 +5,7 @@ export interface GetBooksParams {
   search?: string;
   category?: Category | Category[] | string;
   sortBy?: string;
+  featured?: boolean;
 }
 
 export async function getBooks(params: GetBooksParams = {}): Promise<Book[]> {
@@ -26,6 +27,10 @@ export async function getBooks(params: GetBooksParams = {}): Promise<Book[]> {
 
   if (params.sortBy) {
     query.set('sortBy', params.sortBy);
+  }
+
+  if (params.featured !== undefined) {
+    query.set('featured', String(params.featured));
   }
 
   const queryString = query.toString();

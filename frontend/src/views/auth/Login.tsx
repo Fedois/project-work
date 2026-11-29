@@ -1,6 +1,6 @@
 import { useState, type FormEvent, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Mail, Lock, Eye, EyeOff, AlertCircle, LogIn, User } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, AlertCircle, LogIn } from 'lucide-react';
 import LayoutAuth from './LayoutAuth';
 import { useAuth } from '../../context/AuthContext';
 import styles from './AuthForm.module.css';

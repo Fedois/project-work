@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Plus, Pencil, Trash2, BookOpen } from 'lucide-react';
+import { Plus, Pencil, Trash2, BookOpen, Sparkles } from 'lucide-react';
 import { getBooks } from '../../services/book.service';
 import {
   adminCreateBook,
@@ -22,6 +22,7 @@ const EMPTY_FORM: BookFormData = {
   coverImagePath: '',
   description: '',
   pages: null,
+  isFeatured: false,
 };
 
 export default function CatalogManagement() {
@@ -70,6 +71,7 @@ export default function CatalogManagement() {
       coverImagePath: book.coverImagePath ?? '',
       description: book.description ?? '',
       pages: book.pages ?? null,
+      isFeatured: Boolean(book.isFeatured),
     });
     setModalOpen(true);
   };
@@ -138,17 +140,18 @@ export default function CatalogManagement() {
               <th>ISBN</th>
               <th>Anno</th>
               <th>Copie</th>
+              <th>In evidenza</th>
               <th>Azioni</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr className={styles.loadingRow}>
-                <td colSpan={6}>Caricamento…</td>
+                <td colSpan={7}>Caricamento…</td>
               </tr>
             ) : books.length === 0 ? (
               <tr className={styles.loadingRow}>
-                <td colSpan={6}>Nessun libro trovato</td>
+                <td colSpan={7}>Nessun libro trovato</td>
               </tr>
             ) : (
               books.map((book) => (
@@ -191,6 +194,16 @@ export default function CatalogManagement() {
                     >
                       {book.quantity}
                     </span>
+                  </td>
+                  <td>
+                    {book.isFeatured ? (
+                      <span className={styles.badgeFeatured}>
+                        <Sparkles size={11} />
+                        In evidenza
+                      </span>
+                    ) : (
+                      <span className={styles.textMuted}>—</span>
+                    )}
                   </td>
                   <td>
                     <div style={{ display: 'flex', gap: 6 }}>
@@ -323,6 +336,21 @@ export default function CatalogManagement() {
                   onChange={(e) => setField('description', e.target.value)}
                   placeholder="Breve descrizione del libro…"
                 />
+              </div>
+
+              <div className={`${styles.formGroup} ${styles.formGroupFull}`}>
+                <label className={styles.checkboxLabel}>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(form.isFeatured)}
+                    onChange={(e) => setField('isFeatured', e.target.checked)}
+                    className={styles.checkboxInput}
+                  />
+                  <span className={styles.checkboxText}>
+                    <strong>Metti in evidenza questo libro nella Home Page</strong>
+                    <small>Se selezionato, il libro comparirà nella sezione "In evidenza" della pagina iniziale</small>
+                  </span>
+                </label>
               </div>
             </div>
 

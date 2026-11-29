@@ -5,6 +5,8 @@ type BookQuery = {
   search?: unknown;
   category?: unknown;
   sortBy?: unknown;
+  featured?: unknown;
+  isFeatured?: unknown;
 };
 
 function getStringParam(value: unknown): string | undefined {
@@ -64,6 +66,16 @@ export async function getBooks(query: BookQuery) {
     } else if (categories.length > 1) {
       where.category = { in: categories as Category[] };
     }
+  }
+
+  // Filter by featured status if requested
+  if (
+    query.featured === "true" ||
+    query.featured === true ||
+    query.isFeatured === "true" ||
+    query.isFeatured === true
+  ) {
+    where.isFeatured = true;
   }
 
   // Default sorting: title ascending.

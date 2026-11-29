@@ -10,13 +10,9 @@ interface FeaturedSectionProps {
 
 export default function FeaturedSection({ books }: FeaturedSectionProps) {
   const [activeIdx, setActiveIdx] = useState(0);
-  const booksLastMonth = books.filter((book) =>
-    book.publicationDate
-      ? new Date(book.publicationDate) > new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
-      : false
-  );
+  const featuredBooks = books.filter((book) => Boolean(book.isFeatured));
 
-  if (booksLastMonth.length === 0) return null;
+  if (featuredBooks.length === 0) return null;
 
   return (
     <section className={styles.section} id="featured" aria-labelledby="featured-heading">
@@ -29,7 +25,7 @@ export default function FeaturedSection({ books }: FeaturedSectionProps) {
             </div>
             <div>
               <h2 id="featured-heading" className={styles.heading}>In evidenza</h2>
-              <p className={styles.subheading}>I libri usciti questo mese</p>
+              <p className={styles.subheading}>I titoli selezionati dalla biblioteca</p>
             </div>
           </div>
           <a href="#catalog" className={styles.viewAll}>
@@ -43,7 +39,7 @@ export default function FeaturedSection({ books }: FeaturedSectionProps) {
           role="list"
           aria-label="Libri in evidenza"
         >
-          {booksLastMonth.map((book, i) => (
+          {featuredBooks.map((book, i) => (
             <div
               key={book.id}
               role="listitem"
