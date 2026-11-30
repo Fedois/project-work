@@ -1,7 +1,8 @@
 import { Star, BookOpen } from 'lucide-react';
 import { Link } from "react-router-dom";
 import type { Book } from '../../types/books';
-import { CATEGORY_LABELS, CATEGORY_COLORS, COVER_GRADIENTS } from '../../types/books';
+import { CATEGORY_LABELS, CATEGORY_COLORS } from '../../types/books';
+import Book3D from '../../components/Book3D';
 import styles from './BookCard.module.css';
 
 interface BookCardProps {
@@ -9,47 +10,18 @@ interface BookCardProps {
   variant?: 'featured' | 'catalog';
 }
 
-export default function BookCard({ book }: BookCardProps) {
-  const catColor = CATEGORY_COLORS[book.category];
-  const gradient = COVER_GRADIENTS[book.category];
+export default function BookCard({ book, variant = 'catalog' }: BookCardProps) {
+  const catColor = CATEGORY_COLORS[book.category] || CATEGORY_COLORS.OTHER;
 
   return (
-    <Link to={`/books/${book.id}`}>
+    <Link to={`/books/${book.id}`} className={styles.cardLink}>
       <article
-        className={`${styles.card} ${styles.catalog}`}
+        className={`${styles.card} ${styles[variant]}`}
         aria-label={`${book.title} di ${book.author}`}
       >
-        {/* ── Cover ────────────────── */}
+        {/* ── Realistic 3D Book Cover Stage ────────────────── */}
         <div className={styles.coverWrapper}>
-          <div
-            className={styles.cover}
-            style={{ background: gradient }}
-            aria-hidden="true"
-          >
-            {/* Decorative cover art */}
-            <div className={styles.coverPattern} />
-            {book.coverImagePath ? (
-              <img
-                className={styles.coverImg}
-                src={book.coverImagePath}
-                alt={`Copertina di ${book.title}`}
-              />
-            ) : (
-              <div className={styles.coverTitle}>
-                <span className={styles.coverTitleText}>{book.title}</span>
-                <span className={styles.coverAuthorText}>{book.author}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Wishlist button */}
-          {/* <button
-          className={styles.wishlistBtn}
-          aria-label={`Aggiungi ${book.title} ai preferiti`}
-          title="Aggiungi ai preferiti"
-        >
-          <Heart size={14} />
-        </button> */}
+          <Book3D book={book} variant={variant} />
 
           {/* Availability badge */}
           <div className={`${styles.availBadge} ${book.quantity > 0 ? styles.availYes : styles.availNo}`}>

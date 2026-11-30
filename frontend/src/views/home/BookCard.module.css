@@ -1,3 +1,11 @@
+/* Card Link Wrapper */
+.cardLink {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  height: 100%;
+}
+
 /* Base card */
 .card {
   background: var(--neutral-0);
@@ -11,6 +19,7 @@
   cursor: pointer;
   display: flex;
   flex-direction: column;
+  height: 100%;
 }
 
 .card:hover {
@@ -19,103 +28,24 @@
   border-color: var(--brand-200);
 }
 
-/* Cover wrapper */
+/* 3D Book hover response when card is hovered */
+.card:hover [class*="book3DWrapper"] {
+  transform: translateY(-4px) rotateY(-5deg);
+  box-shadow:
+    -12px 16px 26px -4px rgb(0 0 0 / 0.32),
+    -4px 4px 10px rgb(0 0 0 / 0.2),
+    0 0 0 1px rgb(255 255 255 / 0.2) inset;
+}
+
+/* Cover wrapper: stage for the 3D book */
 .coverWrapper {
   position: relative;
   overflow: hidden;
-}
-
-.cover {
-  width: 100%;
+  background: linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%);
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 20px 16px 16px;
-  position: relative;
-  overflow: hidden;
-  transition: filter var(--transition-normal);
-}
-
-.coverImg {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  height: 200px;
-  position: relative;
-  overflow: hidden;
-  object-fit: contain;
-  transition: filter var(--transition-normal);
-}
-
-.card:hover .cover { filter: brightness(1.05); }
-
-/* Decorative radial pattern on cover */
-.coverPattern {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 20% 20%, rgb(255 255 255 / 0.15) 0%, transparent 50%),
-    radial-gradient(circle at 80% 80%, rgb(0 0 0 / 0.15) 0%, transparent 50%);
-  pointer-events: none;
-}
-
-.coverTitle {
-  position: relative;
-  z-index: 1;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: 100%;
-}
-
-.coverTitleText {
-  color: #fff;
-  font-family: 'Playfair Display', serif;
-  font-weight: 700;
-  text-shadow: 0 1px 8px rgb(0 0 0 / 0.3);
-  line-height: 1.2;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-.coverAuthorText {
-  color: rgb(255 255 255 / 0.8);
-  font-size: 11px;
-  font-weight: 500;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-/* Wishlist button */
-.wishlistBtn {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: rgb(255 255 255 / 0.2);
-  backdrop-filter: blur(6px);
-  border: 1px solid rgb(255 255 255 / 0.3);
-  color: #fff;
-  display: flex;
-  align-items: center;
   justify-content: center;
-  opacity: 0;
-  transition: opacity var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
-}
-
-.card:hover .wishlistBtn { opacity: 1; }
-.wishlistBtn:hover {
-  background: rgb(255 255 255 / 0.35);
-  transform: scale(1.1);
+  align-items: center;
+  border-bottom: 1px solid var(--neutral-100);
 }
 
 /* Availability badge */
@@ -129,18 +59,19 @@
   font-weight: 700;
   letter-spacing: 0.03em;
   backdrop-filter: blur(6px);
+  z-index: 10;
 }
 
 .availYes {
   background: rgb(16 185 129 / 0.2);
   border: 1px solid rgb(16 185 129 / 0.4);
-  color: #d1fae5;
+  color: #065f46;
 }
 
 .availNo {
   background: rgb(239 68 68 / 0.2);
   border: 1px solid rgb(239 68 68 / 0.4);
-  color: #fee2e2;
+  color: #991b1b;
 }
 
 /* Info area */
@@ -175,6 +106,7 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   transition: color var(--transition-fast);
+  margin: 2px 0 0;
 }
 
 .card:hover .title { color: var(--brand-600); }
@@ -183,6 +115,7 @@
   font-size: 13px;
   color: var(--neutral-500);
   font-weight: 500;
+  margin: 0;
 }
 
 /* Rating */
@@ -202,18 +135,6 @@
   font-weight: 400;
 }
 
-/* Description */
-.description {
-  font-size: 13px;
-  color: var(--neutral-500);
-  line-height: 1.6;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  margin-top: 2px;
-}
-
 /* CTA button */
 .ctaBtn {
   display: inline-flex;
@@ -225,7 +146,11 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--brand-600);
+  background: none;
+  border: none;
+  cursor: pointer;
   transition: color var(--transition-fast), gap var(--transition-fast);
+  text-align: left;
 }
 
 .ctaBtn:hover {
@@ -236,16 +161,11 @@
 /* ══════════════ Variants ══════════════ */
 
 /* Featured variant */
-.featured .cover {
-  height: 200px;
-  justify-content: flex-end;
+.featured .coverWrapper {
+  padding: 26px 18px 22px;
 }
-
-.featured .coverTitleText { font-size: 16px; }
 
 /* Catalog variant */
-.catalog .cover {
-  height: 160px;
+.catalog .coverWrapper {
+  padding: 22px 14px 18px;
 }
-
-.catalog .coverTitleText { font-size: 14px; }

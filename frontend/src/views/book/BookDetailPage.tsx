@@ -24,6 +24,7 @@ import { useAuth } from '../../context/AuthContext';
 import LoadingBox from '../../components/LoadingBox';
 import FeedbackSection from './FeedbackSection';
 import NotFoundBox from '../../components/NotFoundBox';
+import Book3D from '../../components/Book3D';
 
 export default function BookDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -228,45 +229,7 @@ export default function BookDetailPage() {
           {/* Left Column: Visual Cover & CTAs */}
           <div className={styles.bookVisualCol}>
             {/* 3D Realistic Book Cover */}
-            <div className={styles.coverContainer}>
-              <div
-                className={styles.book3DWrapper}
-                style={{ background: gradient }}
-                aria-label={`Copertina del libro ${book.title}`}
-              >
-                {/* Book spine lighting */}
-                <div className={styles.bookSpineHighlight} />
-
-                {/* Silk Ribbon Bookmark */}
-                <div className={styles.silkBookmark} />
-
-                {/* Decorative radial pattern */}
-                <div className={styles.coverPattern} />
-
-                {book.coverImagePath && (
-                  <img
-                    src={book.coverImagePath}
-                    alt={`Copertina di ${book.title}`}
-                    className={styles.bookCoverArtwork}
-                  />
-                )}
-
-                {!book.coverImagePath && (
-                  <>
-                    {/* Header tag on cover */}
-                    <div className={styles.coverHeaderDecor}>
-                      <span className={styles.coverBrandTag}>Hubiblio Editions</span>
-                    </div>
-
-                    {/* Title & Author on Cover */}
-                    <div className={styles.coverBodyContent}>
-                      <h2 className={styles.coverTitle}>{book.title}</h2>
-                      <p className={styles.coverAuthor}>{book.author}</p>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
+            <Book3D book={book} variant="detail" />
 
             {/* Availability status badge */}
             <div

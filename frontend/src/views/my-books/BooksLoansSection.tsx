@@ -1,8 +1,9 @@
 import styles from "./BooksLoansCard.module.css";
-import { CATEGORY_LABELS, CATEGORY_COLORS, COVER_GRADIENTS } from '../../types/books';
+import { CATEGORY_LABELS, CATEGORY_COLORS } from '../../types/books';
 import type { ReservationStatus, UnifiedItem } from '../../types/reservations';
 import { Calendar, Clock, CheckCircle2, BookOpen, CheckCheck, AlertCircle, XCircle, ArrowRight, Loader2 } from "lucide-react";
 import { Link } from "react-router-dom";
+import Book3D from "../../components/Book3D";
 
 interface BooksLoansCardProps {
     filteredItems: UnifiedItem[];
@@ -101,7 +102,6 @@ export default function BooksLoansSection({filteredItems, handleCancelReservatio
             {filteredItems.map((item) => {
               const book = item.book;
               const catColor = CATEGORY_COLORS[book.category] || CATEGORY_COLORS.OTHER;
-              const gradient = COVER_GRADIENTS[book.category] || COVER_GRADIENTS.OTHER;
               const dueStatus = getDueStatus(item.dueDate);
               const isPending =
                 item.type === 'reservation' &&
@@ -114,23 +114,13 @@ export default function BooksLoansSection({filteredItems, handleCancelReservatio
                 <article key={item.id} className={styles.card}>
                   {/* Book Cover */}
                   <div className={styles.coverWrapper}>
-                    {book.coverImagePath ? (
-                      <img
-                        src={book.coverImagePath}
-                        alt={`Copertina di ${book.title}`}
-                        className={styles.coverImg}
-                      />
-                    ) : (
-                      <div
-                        className={styles.coverFallback}
-                        style={{ background: gradient }}
-                      >
-                        <div className={styles.coverFallbackPattern} />
-                        <span className={styles.coverFallbackBrand}>Hubiblio</span>
-                        <span className={styles.coverFallbackTitle}>{book.title}</span>
-                        <span className={styles.coverFallbackAuthor}>{book.author}</span>
-                      </div>
-                    )}
+                    <Link
+                      to={`/books/${book.id}`}
+                      className={styles.coverLink}
+                      aria-label={`Dettagli libro ${book.title}`}
+                    >
+                      <Book3D book={book} variant="compact" />
+                    </Link>
                   </div>
 
                   {/* Card Main Content */}

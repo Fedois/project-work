@@ -29,7 +29,7 @@ export default function Footer() {
               },
               {
                 title: 'Social',
-                items: [{title: 'Facebook', href: 'https://facebook.com'}, {title: 'Twitter', href: 'https://twitter.com'}, {title: 'Instagram', href: 'https://instagram.com'}],
+                items: [{title: 'Instagram', href: 'https://instagram.com/fedois_'}, {title: 'Linkedin', href: 'https://linkedin.com/in/federicofois'}, {title: 'Github', href: 'https://github.com/Fedois/project-work'}],
               },
             ].map((col) => (
               <div key={col.title} className={styles.linkCol}>
@@ -37,8 +37,8 @@ export default function Footer() {
                 <ul role="list">
                   {col.items.map((item) => (
                     <li key={item.title}>
-                      {item.href.includes('#') ? (
-                        <a href={item.href} className={styles.colLink}>{item.title}</a>
+                      {item.href.includes('#') || item.href.includes('https://') ? (
+                        <a href={item.href} className={styles.colLink} target="_blank">{item.title}</a>
                       ) : (
                         <Link to={item.href} className={styles.colLink}>{item.title}</Link>
                       )}
