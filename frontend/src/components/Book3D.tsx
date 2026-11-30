@@ -37,7 +37,7 @@ export default function Book3D({ book, variant = 'catalog', className = '' }: Bo
           <>
             {/* Header tag on cover */}
             <div className={styles.coverHeaderDecor}>
-              <span className={styles.coverBrandTag}>Hubiblio Editions</span>
+              <span className={styles.coverBrandTag}>Hubiblio<br></br>Editions</span>
             </div>
 
             {/* Title & Author on Cover */}
