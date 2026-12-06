@@ -26,28 +26,32 @@ flowchart TB
 ---
 config:
   flowchart:
-    nodeSpacing: 1
-  layout: fixed
+    nodeSpacing: 15
+    rankSpacing: 18
+    padding: 6
 ---
 flowchart LR
- subgraph ClientTier["Livello di Presentazione<br>(Frontend SPA)"]
+    subgraph ClientTier["Livello di Presentazione<br>(Frontend SPA)"]
         UI["Interfaccia Utente<br>(React 19 +<br>TypeScript + Vite)"]
         State["State Management<br>(Context API:<br>AuthContext,<br>ToastContext)"]
         Routing["Client Routing<br>(React Router v7 +<br>ProtectedRoute RBAC)"]
         APIClient["API Client<br>(apiFetch)"]
-  end
- subgraph AppTier["Livello Applicativo<br>(Backend REST API)"]
+    end
+
+    subgraph AppTier["Livello Applicativo<br>(Backend REST API)"]
         Server["Express Web Server<br>(Node.js v24 +<br>TypeScript)"]
-        ProxyConf@{ label: "Reverse Proxy Trust<br>(app.set(<br>'trust proxy', 1))" }
+        ProxyConf["Reverse Proxy Trust<br>(app.set(<br>'trust proxy', 1))"]
         AuthMid["Security Middleware<br>(authenticate,<br>requireLibrarian,<br>requireUserLogged)"]
         Controllers["Controller Layer<br>(auth, book,<br>reservation, admin)"]
         Services["Service Layer<br>(business logic,<br>transactions,<br>token refresh)"]
         ORM["Prisma ORM Client<br>(Type-Safe<br>Database Access)"]
-  end
- subgraph DataTier["Livello di Persistenza<br>(Database &amp; Identity)"]
+    end
+
+    subgraph DataTier["Livello di Persistenza<br>(Database &amp; Identity)"]
         PG[("PostgreSQL<br>Database<br>(Supabase Cloud)")]
         AuthService[("Supabase Auth<br>(JWT &amp;<br>Bcrypt Engine)")]
-  end
+    end
+
     UI --- State & Routing
     Routing --- APIClient
     Server --- ProxyConf & AuthMid
@@ -56,24 +60,6 @@ flowchart LR
     Services --- ORM
     ORM --- PG
     Services -.-> AuthService
-    n3[" "] --- n4[" "]
-    n7[" "] L_n7_n8_0@--> n8[" "]
-    n9[" "] --> n10[" "]
-    n5[" "] --- n2["HTTP<br>200/201/400/<br>401/403/404<br>+ Set-Cookie"]
-    n1["HTTPS / JSON<br>Payload<br>HttpOnly Cookies"]
-
-    ProxyConf@{ shape: rect}
-    n3@{ shape: anchor}
-    n4@{ shape: anchor}
-    n7@{ shape: anchor}
-    n8@{ shape: anchor}
-    n9@{ shape: anchor}
-    n10@{ shape: anchor}
-    n5@{ shape: anchor}
-    n2@{ shape: text}
-    n1@{ shape: text}
-    style n2 fill:#cccccc
-    style n1 fill:#cccccc
-
-    L_n7_n8_0@{ curve: natural }
+    APIClient -- "HTTPS / JSON<br>Payload<br>HttpOnly Cookies" --> Server
+    Server -- "HTTP<br>200/201/400/<br>401/403/404<br>+ Set-Cookie" --> APIClient
 ```
