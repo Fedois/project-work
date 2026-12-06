@@ -3,6 +3,7 @@ import * as authService from "../services/auth.service.js";
 
 export const COOKIE_ACCESS_TOKEN = "sb_access_token";
 export const COOKIE_REFRESH_TOKEN = "sb_refresh_token";
+const SESSION_COOKIE_MAX_AGE_MS = 30 * 24 * 3600 * 1000; // 30 days
 
 function getCookieOptions() {
   const isProd = process.env.NODE_ENV === "production";
@@ -14,7 +15,7 @@ function getCookieOptions() {
   };
 }
 
-function clearAuthCookies(res: Response) {
+export function clearAuthCookies(res: Response) {
   const baseOptions = getCookieOptions();
   res.clearCookie(COOKIE_ACCESS_TOKEN, baseOptions);
   res.clearCookie(COOKIE_REFRESH_TOKEN, baseOptions);
@@ -23,15 +24,16 @@ function clearAuthCookies(res: Response) {
 export function setAuthCookies(res: Response, session: { access_token: string; refresh_token?: string; expires_in?: number }) {
   const baseOptions = getCookieOptions();
 
+  // Keep cookie persisted beyond JWT expiration (1h) so backend always receives it or refreshes transparently
   res.cookie(COOKIE_ACCESS_TOKEN, session.access_token, {
     ...baseOptions,
-    maxAge: (session.expires_in ?? 3600 * 24 * 7) * 1000,
+    maxAge: SESSION_COOKIE_MAX_AGE_MS,
   });
 
   if (session.refresh_token) {
     res.cookie(COOKIE_REFRESH_TOKEN, session.refresh_token, {
       ...baseOptions,
-      maxAge: 30 * 24 * 3600 * 1000, // 30 days
+      maxAge: SESSION_COOKIE_MAX_AGE_MS,
     });
   }
 }
@@ -105,38 +107,6 @@ export async function logout(req: Request, res: Response, next: NextFunction) {
   }
 }
 
-export async function getMe(req: Request, res: Response, next: NextFunction) {
-  try {
-    let token = req.cookies?.[COOKIE_ACCESS_TOKEN];
-
-    if (!token && req.headers.authorization?.startsWith("Bearer ")) {
-      token = req.headers.authorization.substring(7);
-    }
-
-    if (!token) {
-      res.status(401).json({ status: "error", message: "Non autenticato" });
-      return;
-    }
-
-    let user = await authService.getCurrentUserFromToken(token);
-
-    // If the access token is expired, try to refresh it with the refresh token cookie
-    if (!user && req.cookies?.[COOKIE_REFRESH_TOKEN]) {
-      const refreshed = await authService.refreshUserSession(req.cookies[COOKIE_REFRESH_TOKEN]);
-      if (refreshed?.session) {
-        setAuthCookies(res, refreshed.session);
-        user = refreshed.user;
-      }
-    }
-
-    if (!user) {
-      clearAuthCookies(res);
-      res.status(401).json({ status: "error", message: "Sessione non valida o scaduta" });
-      return;
-    }
-
-    res.json({ status: "ok", user });
-  } catch (error) {
-    next(error);
-  }
+export async function getMe(_req: Request, res: Response) {
+  res.json({ status: "ok", user: res.locals.user });
 }

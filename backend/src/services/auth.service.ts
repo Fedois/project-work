@@ -168,35 +168,85 @@ export async function logoutUser(accessToken?: string) {
   return { status: "ok" as const };
 }
 
-export async function refreshUserSession(refreshToken: string) {
-  const { data, error } = await supabase.auth.refreshSession({ refresh_token: refreshToken });
+type AuthUser = {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: string;
+};
 
-  if (error || !data.session || !data.user) {
-    return null;
+type RefreshResult = {
+  user: AuthUser;
+  session: NonNullable<Awaited<ReturnType<typeof supabase.auth.refreshSession>>["data"]["session"]>;
+};
+
+const inFlightRefreshes = new Map<string, Promise<RefreshResult | null>>();
+const recentRefreshCache = new Map<string, { result: RefreshResult; expiresAt: number }>();
+const REFRESH_CACHE_TTL_MS = 15_000;
+
+export async function refreshUserSession(refreshToken: string): Promise<RefreshResult | null> {
+  const now = Date.now();
+  if (recentRefreshCache.size > 100) {
+    for (const [key, entry] of recentRefreshCache.entries()) {
+      if (now >= entry.expiresAt) recentRefreshCache.delete(key);
+    }
   }
 
-  const authUser = data.user;
-  const dbUser = authUser.email
-    ? await prisma.user.findUnique({
-        where: { email: authUser.email },
-      })
-    : null;
+  const cached = recentRefreshCache.get(refreshToken);
+  if (cached && now < cached.expiresAt) {
+    return cached.result;
+  }
 
-  const user = dbUser
-    ? {
-        id: dbUser.id,
-        email: dbUser.email,
-        firstName: dbUser.firstName,
-        lastName: dbUser.lastName,
-        role: dbUser.role,
+  const inFlight = inFlightRefreshes.get(refreshToken);
+  if (inFlight) {
+    return inFlight;
+  }
+
+  const refreshPromise = (async (): Promise<RefreshResult | null> => {
+    const { data, error } = await supabase.auth.refreshSession({ refresh_token: refreshToken });
+
+    if (error || !data.session || !data.user) {
+      if (error) {
+        console.warn("Session refresh failed:", error.message);
       }
-    : {
-        id: authUser.id,
-        email: authUser.email || "",
-        firstName: authUser.user_metadata?.firstName || (authUser.email ? authUser.email.split("@")[0] : ""),
-        lastName: authUser.user_metadata?.lastName || "",
-        role: "MEMBER" as const,
-      };
+      return null;
+    }
 
-  return { user, session: data.session };
+    const authUser = data.user;
+    const dbUser = authUser.email
+      ? await prisma.user.findUnique({
+          where: { email: authUser.email },
+        })
+      : null;
+
+    const user: AuthUser = dbUser
+      ? {
+          id: dbUser.id,
+          email: dbUser.email,
+          firstName: dbUser.firstName,
+          lastName: dbUser.lastName,
+          role: dbUser.role,
+        }
+      : {
+          id: authUser.id,
+          email: authUser.email || "",
+          firstName: authUser.user_metadata?.firstName || (authUser.email ? authUser.email.split("@")[0] : ""),
+          lastName: authUser.user_metadata?.lastName || "",
+          role: "MEMBER",
+        };
+
+    const result: RefreshResult = { user, session: data.session };
+    recentRefreshCache.set(refreshToken, {
+      result,
+      expiresAt: Date.now() + REFRESH_CACHE_TTL_MS,
+    });
+
+    return result;
+  })().finally(() => {
+    inFlightRefreshes.delete(refreshToken);
+  });
+
+  inFlightRefreshes.set(refreshToken, refreshPromise);
+  return refreshPromise;
 }
