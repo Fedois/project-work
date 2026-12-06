@@ -23,6 +23,14 @@ app.use(
 app.use(cookieParser());
 app.use(express.json());
 
+// Prevent Safari and edge caches from caching auth-dependent responses
+app.use(["/api/auth", "/api/reservations", "/api/admin"], (_req, res, next) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+  res.setHeader("Pragma", "no-cache");
+  res.vary("Cookie");
+  next();
+});
+
 // Health check endpoint, for monitoring and cold-start detection because i use free plan on Render
 app.get(["/health", "/api/health"], (_req, res) => {
   res.status(200).json({ status: "ok", uptime: Math.floor(process.uptime()), timestamp: new Date().toISOString() });

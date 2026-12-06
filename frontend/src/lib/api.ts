@@ -4,6 +4,7 @@
 export async function apiFetch(endpoint: string, options?: RequestInit): Promise<any> {
   const response = await fetch(`${endpoint}`, {
     credentials: 'include',
+    cache: 'no-store',
     ...options,
   });
 
