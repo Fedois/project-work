@@ -1,0 +1,5 @@
+# Proxy /api/* to the Render backend so session cookies remain first-party (compatible with Safari ITP & strict browsers)
+/api/*  https://project-work-jpor.onrender.com/api/:splat  200!
+
+# Fallback for React Router client-side routes
+/*      /index.html  200
