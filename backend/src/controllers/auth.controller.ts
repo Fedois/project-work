@@ -1,42 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import * as authService from "../services/auth.service.js";
-
-export const COOKIE_ACCESS_TOKEN = "sb_access_token";
-export const COOKIE_REFRESH_TOKEN = "sb_refresh_token";
-const SESSION_COOKIE_MAX_AGE_MS = 30 * 24 * 3600 * 1000; // 30 days
-
-function getCookieOptions() {
-  const isProd = process.env.NODE_ENV === "production";
-  return {
-    httpOnly: true,
-    secure: isProd,
-    sameSite: (isProd ? "none" : "lax") as "none" | "lax",
-    path: "/",
-  };
-}
-
-export function clearAuthCookies(res: Response) {
-  const baseOptions = getCookieOptions();
-  res.clearCookie(COOKIE_ACCESS_TOKEN, baseOptions);
-  res.clearCookie(COOKIE_REFRESH_TOKEN, baseOptions);
-}
-
-export function setAuthCookies(res: Response, session: { access_token: string; refresh_token?: string; expires_in?: number }) {
-  const baseOptions = getCookieOptions();
-
-  // Keep cookie persisted beyond JWT expiration (1h) so backend always receives it or refreshes transparently
-  res.cookie(COOKIE_ACCESS_TOKEN, session.access_token, {
-    ...baseOptions,
-    maxAge: SESSION_COOKIE_MAX_AGE_MS,
-  });
-
-  if (session.refresh_token) {
-    res.cookie(COOKIE_REFRESH_TOKEN, session.refresh_token, {
-      ...baseOptions,
-      maxAge: SESSION_COOKIE_MAX_AGE_MS,
-    });
-  }
-}
+import { clearAuthCookies, extractAccessToken, setAuthCookies, } from "../lib/cookies.js";
 
 export async function register(req: Request, res: Response) {
   try {
@@ -92,12 +56,7 @@ export async function login(req: Request, res: Response) {
 
 export async function logout(req: Request, res: Response, next: NextFunction) {
   try {
-    const token =
-      req.cookies?.[COOKIE_ACCESS_TOKEN] ||
-      (req.headers.authorization?.startsWith("Bearer ")
-        ? req.headers.authorization.substring(7)
-        : undefined);
-
+    const token = extractAccessToken(req);
     await authService.logoutUser(token);
     clearAuthCookies(res);
 

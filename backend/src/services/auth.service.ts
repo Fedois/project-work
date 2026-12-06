@@ -1,3 +1,4 @@
+import type { User as SupabaseUser } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase.js";
 import { prisma } from "../lib/prisma.js";
 
@@ -11,6 +12,53 @@ export interface RegisterDTO {
 export interface LoginDTO {
   email: string;
   password: string;
+}
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: string;
+}
+
+type RefreshResult = {
+  user: AuthUser;
+  session: NonNullable<Awaited<ReturnType<typeof supabase.auth.refreshSession>>["data"]["session"]>;
+};
+
+const inFlightRefreshes = new Map<string, Promise<RefreshResult | null>>();
+const recentRefreshCache = new Map<string, { result: RefreshResult; expiresAt: number }>();
+const REFRESH_CACHE_TTL_MS = 15_000;
+
+/**
+ * Resolves the application user record from Prisma for a Supabase Auth user,
+ * returning a consistent DTO with fallback metadata when needed.
+ */
+async function resolveAppUser(authUser: SupabaseUser): Promise<AuthUser> {
+  const email = authUser.email?.trim().toLowerCase();
+  const dbUser = email
+    ? await prisma.user.findUnique({ where: { email } })
+    : null;
+
+  if (dbUser) {
+    return {
+      id: dbUser.id,
+      email: dbUser.email,
+      firstName: dbUser.firstName,
+      lastName: dbUser.lastName,
+      role: dbUser.role,
+    };
+  }
+
+  const meta = authUser.user_metadata || {};
+  return {
+    id: authUser.id,
+    email: email || "",
+    firstName: meta.firstName || (email ? email.split("@")[0] : ""),
+    lastName: meta.lastName || "",
+    role: "MEMBER",
+  };
 }
 
 export async function registerUser({ email, password, firstName, lastName }: RegisterDTO) {
@@ -58,8 +106,6 @@ export async function registerUser({ email, password, firstName, lastName }: Reg
     });
   }
 
-  const confirmationRequired = !data.session;
-
   return {
     status: "ok" as const,
     user: {
@@ -70,7 +116,7 @@ export async function registerUser({ email, password, firstName, lastName }: Reg
       role: dbUser.role,
     },
     session: data.session,
-    confirmationRequired,
+    confirmationRequired: !data.session,
   };
 }
 
@@ -123,38 +169,14 @@ export async function loginUser({ email, password }: LoginDTO) {
   };
 }
 
-export async function getCurrentUserFromToken(accessToken: string) {
+export async function getCurrentUserFromToken(accessToken: string): Promise<AuthUser | null> {
   const { data, error } = await supabase.auth.getUser(accessToken);
 
   if (error || !data.user) {
     return null;
   }
 
-  const authUser = data.user;
-  const dbUser = authUser.email
-    ? await prisma.user.findUnique({
-        where: { email: authUser.email },
-      })
-    : null;
-
-  if (dbUser) {
-    return {
-      id: dbUser.id,
-      email: dbUser.email,
-      firstName: dbUser.firstName,
-      lastName: dbUser.lastName,
-      role: dbUser.role,
-    };
-  }
-
-  const meta = authUser.user_metadata || {};
-  return {
-    id: authUser.id,
-    email: authUser.email || "",
-    firstName: meta.firstName || (authUser.email ? authUser.email.split("@")[0] : ""),
-    lastName: meta.lastName || "",
-    role: "MEMBER",
-  };
+  return resolveAppUser(data.user);
 }
 
 export async function logoutUser(accessToken?: string) {
@@ -168,23 +190,11 @@ export async function logoutUser(accessToken?: string) {
   return { status: "ok" as const };
 }
 
-type AuthUser = {
-  id: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  role: string;
-};
-
-type RefreshResult = {
-  user: AuthUser;
-  session: NonNullable<Awaited<ReturnType<typeof supabase.auth.refreshSession>>["data"]["session"]>;
-};
-
-const inFlightRefreshes = new Map<string, Promise<RefreshResult | null>>();
-const recentRefreshCache = new Map<string, { result: RefreshResult; expiresAt: number }>();
-const REFRESH_CACHE_TTL_MS = 15_000;
-
+/**
+ * Refreshes a Supabase session using the refresh token.
+ * Deduplicates concurrent refresh calls and caches results briefly to handle
+ * parallel browser requests cleanly under Supabase refresh token rotation.
+ */
 export async function refreshUserSession(refreshToken: string): Promise<RefreshResult | null> {
   const now = Date.now();
   if (recentRefreshCache.size > 100) {
@@ -213,29 +223,7 @@ export async function refreshUserSession(refreshToken: string): Promise<RefreshR
       return null;
     }
 
-    const authUser = data.user;
-    const dbUser = authUser.email
-      ? await prisma.user.findUnique({
-          where: { email: authUser.email },
-        })
-      : null;
-
-    const user: AuthUser = dbUser
-      ? {
-          id: dbUser.id,
-          email: dbUser.email,
-          firstName: dbUser.firstName,
-          lastName: dbUser.lastName,
-          role: dbUser.role,
-        }
-      : {
-          id: authUser.id,
-          email: authUser.email || "",
-          firstName: authUser.user_metadata?.firstName || (authUser.email ? authUser.email.split("@")[0] : ""),
-          lastName: authUser.user_metadata?.lastName || "",
-          role: "MEMBER",
-        };
-
+    const user = await resolveAppUser(data.user);
     const result: RefreshResult = { user, session: data.session };
     recentRefreshCache.set(refreshToken, {
       result,
