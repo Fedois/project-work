@@ -4,11 +4,6 @@ export const COOKIE_ACCESS_TOKEN = "sb_access_token";
 export const COOKIE_REFRESH_TOKEN = "sb_refresh_token";
 const SESSION_COOKIE_MAX_AGE_MS = 30 * 24 * 3600 * 1000; // 30 days
 
-/**
- * Computes consistent cookie security flags.
- * Uses `SameSite=Lax` by default because production traffic is proxied first-party
- * through Netlify (`/api/*`), ensuring compatibility with Safari ITP and CSRF protection.
- */
 function getCookieOptions() {
   const isProd = process.env.NODE_ENV === "production";
   return {
@@ -19,27 +14,12 @@ function getCookieOptions() {
   };
 }
 
-/**
- * Extracts the access token from the HttpOnly cookie or Authorization Bearer header.
- */
-export function extractAccessToken(req: Request): string | undefined {
-  const cookieToken = req.cookies?.[COOKIE_ACCESS_TOKEN];
-  if (typeof cookieToken === "string" && cookieToken.length > 0) {
-    return cookieToken;
-  }
-
-  const authHeader = req.headers.authorization;
-  if (authHeader?.startsWith("Bearer ")) {
-    return authHeader.slice(7);
-  }
-
-  return undefined;
+export function clearAuthCookies(res: Response) {
+  const baseOptions = getCookieOptions();
+  res.clearCookie(COOKIE_ACCESS_TOKEN, baseOptions);
+  res.clearCookie(COOKIE_REFRESH_TOKEN, baseOptions);
 }
 
-/**
- * Persists both access and refresh tokens in HttpOnly cookies.
- * Both cookies share the 30-day lifetime so expired JWTs trigger transparent refresh.
- */
 export function setAuthCookies(res: Response, session: { access_token: string; refresh_token?: string }) {
   const baseOptions = getCookieOptions();
 
@@ -56,11 +36,16 @@ export function setAuthCookies(res: Response, session: { access_token: string; r
   }
 }
 
-/**
- * Clears authentication cookies matching the exact attributes used when setting them.
- */
-export function clearAuthCookies(res: Response) {
-  const baseOptions = getCookieOptions();
-  res.clearCookie(COOKIE_ACCESS_TOKEN, baseOptions);
-  res.clearCookie(COOKIE_REFRESH_TOKEN, baseOptions);
+export function extractAccessToken(req: Request): string | undefined {
+  const cookieToken = req.cookies?.[COOKIE_ACCESS_TOKEN];
+  if (typeof cookieToken === "string" && cookieToken.length > 0) {
+    return cookieToken;
+  }
+
+  const authHeader = req.headers.authorization;
+  if (authHeader?.startsWith("Bearer ")) {
+    return authHeader.slice(7);
+  }
+
+  return undefined;
 }

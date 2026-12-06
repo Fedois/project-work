@@ -38,7 +38,7 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
 }
 
 /**
- * Middleware that verify if user has LIBRARIAN or ADMIN role. Must use it after `authenticate`.
+ * Middleware that verifies whether the user has the LIBRARIAN or ADMIN role. It must be used after `authenticate`.
  */
 export function requireLibrarian(_req: Request, res: Response, next: NextFunction) {
   const user = res.locals.user;
@@ -50,7 +50,7 @@ export function requireLibrarian(_req: Request, res: Response, next: NextFunctio
 }
 
 /**
- * Middleware that verify if user has logged. Must use it after `authenticate`.
+ * Middleware that verifies whether the user is logged in. It must be used after `authenticate`.
  */ 
 export function requireUserLogged(_req: Request, res: Response, next: NextFunction){
   if (!res.locals.user) {
