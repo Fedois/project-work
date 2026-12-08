@@ -1,5 +1,6 @@
 /**
  * Unified function for API calls with first-party HttpOnly cookie support.
+ * See the _redirects file for Netlify redirect configuration.
  */
 export async function apiFetch(endpoint: string, options?: RequestInit): Promise<any> {
   const response = await fetch(`${endpoint}`, {
