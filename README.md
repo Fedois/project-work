@@ -2,6 +2,10 @@
 
 Piattaforma digitale per la gestione dei servizi di una biblioteca.
 
+## Documentazione
+
+Tutta la documentazione del progetto, inclusi i PDF, è disponibile nella cartella [documenti](./documenti/).
+
 ## Tecnologie
 
 - Frontend: React, TypeScript, Vite
