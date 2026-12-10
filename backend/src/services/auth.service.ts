@@ -71,7 +71,7 @@ export async function registerUser({ email, password, firstName, lastName }: Reg
     email: trimmedEmail,
     password,
     options: {
-      emailRedirectTo: `${process.env.VITE_FRONTEND_URL || "http://localhost:5173"}/login`,
+      emailRedirectTo: `${process.env.SITE_URL || "http://localhost:5173"}/login`,
       data: {
         firstName: trimmedFirstName,
         lastName: trimmedLastName,
