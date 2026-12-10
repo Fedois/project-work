@@ -5,11 +5,13 @@ Piattaforma digitale per la gestione dei servizi di una biblioteca, disponibile 
 Tutta la documentazione del progetto, inclusi gli screenshots, è disponibile nella cartella [documenti](./documents/).
 
 ## Tecnologie
-- Frontend: React, TypeScript, Vite
-- Backend: Node.js, Express, TypeScript
-- Database: Prisma ORM e Supabase (PostgreSQL)
+- Frontend: React (19.3.1), TypeScript (6.0.3), Vite (8.3.4)
+- Backend: Node.js (24.17.0), Express (5.3.0), TypeScript (7.0.2)
+- Database: PostgreSQL su Supabase e Prisma ORM (7.3.0)
 - Autenticazione: Supabase Auth
-- Deploy: Netlify (frontend) e Render (backend)
+- Deploy frontend: Netlify
+- Deploy backend: Render
+- Package manager: npm (11.13.0)
 
 ## Avvio del progetto
 ### Frontend
@@ -38,7 +40,7 @@ SUPABASE_URL="EXAMPLE"
 SUPABASE_SECRET_KEY="EXAMPLE"
 ```
 Per ottenere i valori necessari, bisogna andare su [supabase.com](https://supabase.com), accedere e creare un nuovo progetto. Dopodichè, cliccare il pulsante "🔌Connect" nella barra di navigazione del progetto, per recuperare le informazioni di connessione. Infine,
-Dopo aver configurato le variabili d'ambiente, eseguire i seguenti comandi nel terminale del backend:
+dopo aver configurato le variabili d'ambiente, eseguire i seguenti comandi nel terminale del backend:
 
 ```bash
 npx prisma generate
@@ -51,11 +53,3 @@ Il primo comando genera Prisma Client, mentre il secondo applica al DB le migraz
 ```bash
 npm run dev
 ```
-
-## Specifiche Tecniche
-- node 24.17.0
-- npm 11.13.0
-- vite 8.3.4
-- react 19.3.1
-- express 5.3.0
-- typescript 7.0.2
