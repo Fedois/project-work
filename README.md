@@ -1,13 +1,10 @@
 # Hubiblio
-
 Piattaforma digitale per la gestione dei servizi di una biblioteca, disponibile su [https://hubiblio.netlify.app](https://hubiblio.netlify.app)
 
 ## Documentazione
-
-Tutta la documentazione del progetto, inclusi i PDF, è disponibile nella cartella [documenti](./documents/).
+Tutta la documentazione del progetto, inclusi gli screenshots, è disponibile nella cartella [documenti](./documents/).
 
 ## Tecnologie
-
 - Frontend: React, TypeScript, Vite
 - Backend: Node.js, Express, TypeScript
 - Database: Prisma ORM e Supabase (PostgreSQL)
@@ -15,9 +12,9 @@ Tutta la documentazione del progetto, inclusi i PDF, è disponibile nella cartel
 - Deploy: Netlify (frontend) e Render (backend)
 
 ## Avvio del progetto
-
 ### Frontend
 
+Aprire terminale e accedere alla cartella [frontend](./frontend/)
 ```bash
 cd frontend
 npm install
@@ -25,20 +22,36 @@ npm run dev
 ```
 
 ### Backend
+Aprire un secondo terminale e accedere alla cartella [backend](./backend/)
 
 ```bash
 cd backend
 npm install
+```
+
+Creare un file .env nella cartella [backend](./backend/) con le variabili d'ambiente necessari alla connessione con Supabase e alla configurazione server. Per farlo andare su [supabase.com](https://supabase.com), accedere e creare un nuovo progetto.
+Per ottenere i valori necessari, cliccare il pulsante "🔌Connect" nella barra di navigazione del progetto, per recuperare le informazioni di connessione
+
+```bash
+DATABASE_URL="EXAMPLE"
+DIRECT_URL="EXAMPLE"
+SUPABASE_URL="EXAMPLE"
+SUPABASE_SECRET_KEY="EXAMPLE"
+```
+
+Dopo aver configurato le variabili d'ambiente, eseguire i seguenti comandi nel terminale backend:
+
+```bash
+npx prisma generate
+npx prisma migrate deploy
+npx prisma db seed 
+```
+
+Il primo comando genera Prisma Client, mentre il secondo applica al DB le migrazioni presenti, creando le tabelle e gli indici. Il terzo comando inserisce i dati iniziali previsti dall'applicazione. Dopodichè, sempre nella cartella backend, avviare il server:
+
+```bash
 npm run dev
 ```
-## Utenze per test
-### Membro
-email: member@example.com
-password: password
-
-### Bibliotecario
-email: librarian@example.com
-password: password
 
 ## Specifiche Tecniche
 - node 24.17.0

@@ -1,18 +1,5 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  useMemo,
-  useCallback,
-  type ReactNode,
-} from 'react';
-import {
-  signUpUser,
-  signInUser,
-  signOutUser,
-  fetchMe,
-} from '../services/auth.service';
+import { createContext, useContext, useEffect, useState, useMemo, useCallback, type ReactNode } from 'react';
+import { signUpUser, signInUser, signOutUser, fetchMe } from '../services/auth.service';
 import type { AuthContextType, SignUpData, SignInData, User, Session } from '../types/auth';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -22,7 +9,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Inizializzazione della sessione tramite cookie HttpOnly dal backend
+  // Initialization of the session through HttpOnly cookie from the backend
   useEffect(() => {
     let isMounted = true;
 
