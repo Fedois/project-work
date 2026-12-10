@@ -29,17 +29,16 @@ cd backend
 npm install
 ```
 
-Creare un file .env nella cartella [backend](./backend/) con le variabili d'ambiente necessari alla connessione con Supabase e alla configurazione server. Per farlo andare su [supabase.com](https://supabase.com), accedere e creare un nuovo progetto.
-Per ottenere i valori necessari, cliccare il pulsante "🔌Connect" nella barra di navigazione del progetto, per recuperare le informazioni di connessione
+Creare un file .env nella cartella [backend](./backend/) con le variabili d'ambiente necessari alla connessione con Supabase e alla configurazione server.
 
-```bash
+```bash 
 DATABASE_URL="EXAMPLE"
 DIRECT_URL="EXAMPLE"
 SUPABASE_URL="EXAMPLE"
 SUPABASE_SECRET_KEY="EXAMPLE"
 ```
-
-Dopo aver configurato le variabili d'ambiente, eseguire i seguenti comandi nel terminale backend:
+Per ottenere i valori necessari, bisogna andare su [supabase.com](https://supabase.com), accedere e creare un nuovo progetto. Dopodichè, cliccare il pulsante "🔌Connect" nella barra di navigazione del progetto, per recuperare le informazioni di connessione. Infine,
+Dopo aver configurato le variabili d'ambiente, eseguire i seguenti comandi nel terminale del backend:
 
 ```bash
 npx prisma generate
