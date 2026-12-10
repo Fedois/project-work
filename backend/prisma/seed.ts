@@ -1,7 +1,8 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { supabase } from "../src/lib/supabase.js";
 import { PrismaClient } from "../src/generated/prisma/client.js";
-import type { Category } from "../src/generated/prisma/client.js";
+import type { Category, UserRole } from "../src/generated/prisma/client.js";
 
 const connectionString = process.env.DIRECT_URL;
 if (!connectionString) throw new Error("DIRECT_URL non è configurata");
@@ -18,6 +19,14 @@ interface BookSeed {
   description?: string;
   pages?: number;
   isFeatured?: boolean;
+}
+
+interface UserSeed{
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  role: UserRole;
 }
 
 const books: BookSeed[] = [
@@ -185,11 +194,76 @@ const books: BookSeed[] = [
   },
 ];
 
+const users: UserSeed[] = [
+  {
+    firstName: "Mario",
+    lastName: "Rossi",
+    email: "member@example.com",
+    password: "password",
+    role: "MEMBER",
+  },
+    {
+    firstName: "Mario",
+    lastName: "Rossi",
+    email: "librarian@example.com",
+    password: "password",
+    role: "LIBRARIAN",
+  },
+];
+
 async function main() {
   console.log("🌱 Avvio seed...");
 
   const result = await prisma.book.createMany({ data: books });
   console.log(`  ✓ ${result.count} libri inseriti con successo`);
+
+  for (const user of users) {
+    // Verifies if the user already exists in Supabase Auth
+    const { data: authData, error: listError } =
+      await supabase.auth.admin.listUsers({
+        page: 1,
+        perPage: 1000,
+      });
+
+    if (listError) throw listError;
+
+    let authUser = authData.users.find(
+      (u) => u.email?.toLowerCase() === user.email.toLowerCase()
+    );
+
+    // If doesn't exist, creates it in Supabase Auth
+    if (!authUser) {
+      const { data, error } = await supabase.auth.admin.createUser({
+        email: user.email,
+        password: user.password,
+        email_confirm: true,
+      });
+
+      if (error) throw error;
+
+      authUser = data.user;
+    }
+
+    // Creates or updates the profile in the Prisma User table
+    await prisma.user.upsert({
+      where: { id: authUser.id },
+      create: {
+        id: authUser.id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        role: user.role,
+      },
+      update: {
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        role: user.role,
+      },
+    });
+
+    console.log(`  ✓ Utente ${user.email} creato/verificato`);
+  }
 }
 
 main()
