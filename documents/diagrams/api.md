@@ -16,7 +16,7 @@ La tabella seguente riassume l'interfaccia di comunicazione esposta dal backend:
 | `GET` | `/api/reservations/my` | Autenticato (`authenticate` + `requireUserLogged`) | Elenco prenotazioni e prestiti personali |
 | `GET` | `/api/reservations/check/:bookId` | Autenticato (`authenticate` + `requireUserLogged`) | Verifica stato prenotazione per un dato libro |
 | `PATCH` | `/api/reservations/:id/cancel` | Autenticato (`authenticate` + `requireUserLogged`) | Annullamento di una prenotazione `PENDING`/`APPROVED` |
-| `GET` | `/api/admin/stats` | `LIBRARIAN` / `ADMIN` | Metriche sintetiche dashboard (KPI) |
+| `GET` | `/api/admin/stats` | `LIBRARIAN` / `ADMIN` | Metriche sintetiche dashboard |
 | `POST` | `/api/admin/books` | `LIBRARIAN` / `ADMIN` | Inserimento nuovo libro a catalogo (incluso `isFeatured`) |
 | `PATCH` | `/api/admin/books/:id` | `LIBRARIAN` / `ADMIN` | Aggiornamento metadati e stato `isFeatured` di un libro |
 | `DELETE` | `/api/admin/books/:id` | `LIBRARIAN` / `ADMIN` | Eliminazione libro (bloccata se presenti prestiti attivi o prenotazioni `PENDING`/`APPROVED`) |

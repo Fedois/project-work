@@ -124,7 +124,7 @@ erDiagram
 Il sistema supporta tre profili di utenza, ciascuno con specifiche autorizzazioni:
 - **Visitatore (Guest):** Consultazione anonima del catalogo, ricerca e registrazione/login.
 - **Iscritto (Member):** Prenotazione volumi, gestione delle proprie richieste, visualizzazione prestiti attivi e invio di feedback/recensioni.
-- **Bibliotecario / Amministratore (Librarian / Admin):** Gestione completa del catalogo (CRUD), approvazione/rifiuto prenotazioni, formalizzazione dei prestiti al banco, registrazione restituzioni e monitoraggio analitico (KPI).
+- **Bibliotecario / Amministratore (Librarian / Admin):** Gestione completa del catalogo (CRUD), approvazione/rifiuto prenotazioni, formalizzazione dei prestiti al banco, registrazione restituzioni e statistiche riepilogative.
 
 ```mermaid
 flowchart LR
@@ -138,20 +138,20 @@ flowchart LR
         UC_Logout["Disconnessione"]
     end
 
-    subgraph CatalogSys ["Catalogo & Feedback"]
+    subgraph CatalogSys ["Catalogo & Scheda libro"]
         UC_Browse["Consultazione catalogo & filtri"]
         UC_ViewDetail["Visualizzazione scheda libro & copie"]
-        UC_Feedback["Pubblicazione recensione (1-5 stelle)"]
+        UC_Feedback["Pubblicazione recensione & Prenotazione libro"]
     end
 
-    subgraph MemberSys ["Area Personale Lettore"]
+    subgraph MemberSys ["Le mie prenotazioni (Ruolo MEMBER)"]
         UC_Reserve["Richiesta prenotazione (PENDING)"]
         UC_ViewMyBooks["Monitoraggio prenotazioni & scadenze"]
         UC_CancelRes["Annullamento prenotazione personale"]
     end
 
-    subgraph AdminSys ["Dashboard Bibliotecario"]
-        UC_Stats["Monitoraggio KPI e Statistiche"]
+    subgraph AdminSys ["Pannello bibliotecario (Ruolo LIBRARIAN / ADMIN)"]
+        UC_Stats["Statistiche Riepilogative"]
         UC_ManageCatalog["CRUD Catalogo (Aggiunta, Modifica, Rimozione protetta)"]
         UC_ApproveReject["Approvazione / Rifiuto prenotazioni"]
         UC_FulfillLoan["Registrazione prestito da prenotazione (FULFILLED)"]
@@ -343,7 +343,7 @@ La tabella seguente riassume l'interfaccia di comunicazione esposta dal backend:
 | `GET` | `/api/reservations/my` | Autenticato (`authenticate` + `requireUserLogged`) | Elenco prenotazioni e prestiti personali |
 | `GET` | `/api/reservations/check/:bookId` | Autenticato (`authenticate` + `requireUserLogged`) | Verifica stato prenotazione per un dato libro |
 | `PATCH` | `/api/reservations/:id/cancel` | Autenticato (`authenticate` + `requireUserLogged`) | Annullamento di una prenotazione `PENDING`/`APPROVED` |
-| `GET` | `/api/admin/stats` | `LIBRARIAN` / `ADMIN` | Metriche sintetiche dashboard (KPI) |
+| `GET` | `/api/admin/stats` | `LIBRARIAN` / `ADMIN` | Metriche sintetiche dashboard |
 | `POST` | `/api/admin/books` | `LIBRARIAN` / `ADMIN` | Inserimento nuovo libro a catalogo (incluso `isFeatured`) |
 | `PATCH` | `/api/admin/books/:id` | `LIBRARIAN` / `ADMIN` | Aggiornamento metadati e stato `isFeatured` di un libro |
 | `DELETE` | `/api/admin/books/:id` | `LIBRARIAN` / `ADMIN` | Eliminazione libro (bloccata se presenti prestiti attivi o prenotazioni `PENDING`/`APPROVED`) |
@@ -370,7 +370,7 @@ A supporto della verifica del corretto funzionamento degli scenari sopra descrit
 | **Autenticazione & Accesso** | Moduli di registrazione nuovo utente e login sicuro | `register.png`, `login.png` |
 | **Navbar & Ruoli Utente** | Visualizzazione dinamica delle opzioni in base al ruolo (`MEMBER` vs `LIBRARIAN`) | `navbarMember.png`, `navbarLibrarian.png` |
 | **Area Personale Iscritto** | Sezione "I miei libri" con storico prenotazioni, stati e prestiti in corso | `myBooks.png` |
-| **Dashboard Bibliotecario (KPI)** | Panoramica sintetica con 5 indicatori chiave (libri, iscritti, prestiti, scadenze) | `dashboard.png` |
+| **Dashboard Bibliotecario** | Panoramica sintetica con 5 indicatori chiave (libri, iscritti, prestiti, scadenze) | `dashboard.png` |
 | **Gestione Catalogo (CRUD)** | Tabella libri con azioni di modifica e rimozione protetta | `catalogManagement.png` |
 | **Nuovo Volume a Catalogo** | Modale per l'aggiunta di un libro con campi bibliografici e giacenza | `addNewBooksModal.png` |
 | **Modifica Volume a Catalogo** | Modale per la modifica di un libro con campi bibliografici e giacenza | `editBookModal.png` |
