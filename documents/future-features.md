@@ -1,12 +1,12 @@
 ## Limiti del prototipo e sviluppi futuri
 
-Il prototipo realizzato consente di implementare le principali funzionalità necessarie alla gestione di una biblioteca digitale, quali la consultazione del catalogo, la gestione dei prestiti e delle prenotazioni, la raccolta dei feedback e la presenza di un pannello dedicato alla gestione dei contenuti. Tuttavia, l'applicazione presenta alcuni limiti, sia dal punto di vista funzionale sia sotto il profilo dell'ottimizzazione, della sicurezza e della scalabilità.
+Il prototipo realizzato consente di implementare le principali funzionalità necessarie alla gestione di una biblioteca digitale, quali la consultazione del catalogo, la gestione dei prestiti e delle prenotazioni, la raccolta delle recensioni e la presenza di un pannello dedicato alla gestione dei contenuti. Tuttavia, l'applicazione presenta alcuni limiti, sia dal punto di vista funzionale sia sotto il profilo dell'ottimizzazione, della sicurezza e della scalabilità.
 
 Le funzionalità implementate sono state progettate principalmente con l'obiettivo di dimostrare il funzionamento dell'architettura e dei principali flussi applicativi. Di conseguenza, alcuni aspetti che sarebbero rilevanti in un'applicazione destinata a un utilizzo reale possono essere ulteriormente sviluppati.
 
 ### Sviluppi futuri
 
-Tra i possibili sviluppi futuri rientra innanzitutto il miglioramento della gestione dei contenuti e dell'esperienza utente. In particolare, sarebbe possibile introdurre un sistema di **paginazione** per i libri e per i feedback, così da migliorare le prestazioni dell'interfaccia in presenza di una quantità elevata di dati. A questo potrebbe essere affiancato un sistema di **filtri e ricerca più avanzato**, per la dashboard dedicata alla gestione dei libri. Per i feedback potrebbe inoltre essere introdotto un filtro basato sulla valutazione in stelle.
+Tra i possibili sviluppi futuri rientra innanzitutto il miglioramento della gestione dei contenuti e dell'esperienza utente. In particolare, sarebbe possibile introdurre un sistema di **paginazione** per i libri e per le recensioni, così da migliorare le prestazioni dell'interfaccia in presenza di una quantità elevata di dati. A questo potrebbe essere affiancato un sistema di **filtri e ricerca più avanzato**, per la dashboard dedicata alla gestione dei libri. Per le recensioni potrebbe inoltre essere introdotto un filtro basato sulla valutazione in stelle.
 
 Un'altra possibile evoluzione riguarda la possibilità per gli utenti di **salvare i libri tra i preferiti**. Questa funzionalità permetterebbe di creare una sorta di lista personale dalla quale poter ritrovare facilmente i libri di interesse e procedere successivamente alla relativa prenotazione.
 
@@ -42,7 +42,7 @@ Dal punto di vista dell'interfaccia, sarebbe inoltre opportuno sostituire gli at
 
 ### Funzionalità avanzate e intelligenza artificiale
 
-Tra gli sviluppi più avanzati potrebbe essere introdotto un sistema di **raccomandazione basato sull'intelligenza artificiale**, in grado di suggerire libri agli utenti sulla base delle loro ricerche, delle preferenze espresse, dei libri consultati o dei feedback precedentemente lasciati.
+Tra gli sviluppi più avanzati potrebbe essere introdotto un sistema di **raccomandazione basato sull'intelligenza artificiale**, in grado di suggerire libri agli utenti sulla base delle loro ricerche, delle preferenze espresse, dei libri consultati o delle recensioni precedentemente lasciati.
 
 In una prima versione, il sistema potrebbe utilizzare semplici criteri di raccomandazione basati sulle categorie e sui comportamenti dell'utente; successivamente potrebbe essere esteso attraverso modelli di machine learning o servizi di intelligenza artificiale in grado di elaborare le preferenze e produrre suggerimenti personalizzati.
 

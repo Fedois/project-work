@@ -1,4 +1,4 @@
-Descrizione situazione-problema *:
+## Descrizione situazione-problema:
 
 Le imprese e le organizzazioni che operano nell’ambito della cultura, quali musei, fondazioni, biblioteche, archivi, gallerie, teatri ed enti di promozione culturale, sono oggi coinvolte in un processo di trasformazione digitale che riguarda la gestione dei servizi, dei dati e delle relazioni con gli utenti.
 
@@ -6,7 +6,7 @@ In molte realtà, soprattutto di piccole e medie dimensioni, attività come la p
 
 Il project work richiede allo studente di progettare e sviluppare un prototipo di piattaforma digitale per un’impresa culturale, finalizzato alla digitalizzazione di uno o più processi aziendali significativi. Il lavoro dovrà avere come nucleo tecnico l’area INF/01, con particolare riferimento all’architettura dei calcolatori e alla progettazione di sistemi applicativi. Lo studente dovrà quindi collegare i concetti di elaborazione, memorizzazione e comunicazione dei dati alla realizzazione di un sistema composto da interfaccia utente, backend, database e API.
 
-Obiettivi:
+## Obiettivi:
 
 Lo studente sarà in grado di:
 
@@ -24,7 +24,7 @@ Lo studente sarà in grado di:
 
 Ø  Documentare il prototipo mediante diagrammi, descrizione tecnica, API e test funzionali.
 
-Elaborato/Artefatto/prodotto:
+## Elaborato/Artefatto/prodotto:
 
 L’elaborato finale dovrà consistere in un prototipo di piattaforma digitale per la gestione di uno o più processi aziendali di un’impresa culturale reale o simulata. Il sistema potrà riguardare, ad esempio, la gestione di un museo, di una biblioteca, di un archivio digitale, di una fondazione, di una galleria o di un teatro.
 
@@ -34,6 +34,6 @@ Il prodotto dovrà essere accompagnato da un report che descriva il contesto del
 
 Dovranno essere consegnati anche il codice sorgente, preferibilmente organizzato in un repository Git o in un archivio strutturato, e una sezione di test funzionale con screenshot o scenari d’uso. La parte conclusiva dovrà evidenziare i limiti del prototipo e indicare possibili sviluppi futuri, quali integrazione con strumenti di analytics, funzionalità di intelligenza artificiale, servizi cloud, sistemi di pagamento o soluzioni avanzate di cybersecurity.
 
-Valutazione:
+## Valutazione:
 
 Rubrica di valutazione
