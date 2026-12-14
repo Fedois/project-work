@@ -16,7 +16,7 @@ Il sistema adotta un'architettura **client-server a tre livelli (Three-Tier Arch
 
 - **Elaborazione:** Distribuita tra client (rendering dichiarativo, gestione dello stato con React Context, filtri dinamici lato visualizzazione) e server (elaborazione delle regole di business, autorizzazione crittografica delle sessioni, aggregazione analitica dei dati).
 - **Memorizzazione:** La persistenza garantisce proprietà **ACID** (Atomicità, Coerenza, Isolamento, Durabilità). I dati transazionali (es. evasione di una prenotazione con emissione prestito e decremento copie) vengono eseguiti all'interno di blocchi transazionali atomici (`prisma.$transaction`).
-- **Comunicazione:** Avviene su protocollo HTTP/HTTPS mediante API REST stateless. L'autenticazione e la persistenza dell'identità sono delegate a **Cookie HttpOnly (`sb_access_token`)** con policy `SameSite: Lax`, proteggendo l'applicazione da attacchi di tipo Cross-Site Scripting (XSS) e manomissione client-side dei token JWT emessi da Supabase Auth.
+- **Comunicazione:** Avviene su protocollo HTTP/HTTPS mediante API REST stateless. L'autenticazione e la persistenza della sessione sono affidate a **Cookie HttpOnly (`sb_access_token` e `sb_refresh_token`)** con policy `SameSite: Lax` e durata di 30 giorni, veicolati su contesto *first-party* grazie al reverse proxy `/api/*` di Netlify (`_redirects`) verso Render (compatibile con Safari ITP). I middleware applicativi gestiscono inoltre il rinnovo trasparente dei token JWT scaduti con deduplicazione delle richieste concorrenti e intestazioni `Cache-Control: no-store` / `Vary: Cookie`.
 
 ```mermaid
 flowchart TB
@@ -63,6 +63,7 @@ erDiagram
 		text isbn "Codice ISBN univoco (opzionale)"
 		int4 quantity "Numero di copie disponibili a scaffale"
 		Category category "Genere/Categoria letteraria"
+		boolean isFeatured "Flag vetrina In evidenza (default: false)"
 		timestamp publicationDate "Data di pubblicazione"
 		text coverImagePath "URL copertina libro"
 		text description "Sinossi o descrizione estesa"
@@ -187,9 +188,9 @@ flowchart LR
 * **Attori:** Utente con ruolo `MEMBER`, Utente con ruolo `LIBRARIAN`.
 * **Pre-condizioni:** L'utente accede alla piattaforma.
 * **Descrizione del Flusso:**
-  1. L'utente invia credenziali via `POST /api/auth/login`.
-  2. Il server valida le credenziali con Supabase Auth e legge il profilo su PostgreSQL; se valido, deposita il cookie crittografato `sb_access_token` nel browser.
-  3. Il frontend (`AuthContext`) aggiorna l'identità dell'utente. Se l'utente è un `LIBRARIAN`, nella Navbar compare il link "Dashboard".
+  1. L'utente invia credenziali via `POST /api/auth/login` (instradato in produzione in same-origin dal proxy `/api/*` di Netlify verso Render).
+  2. Il server valida le credenziali con Supabase Auth e legge il profilo su PostgreSQL; se valido, deposita i cookie crittografati `sb_access_token` e `sb_refresh_token` (`HttpOnly`, `Secure` in produzione, `SameSite: Lax`, durata 30 giorni) per consentire il rinnovo automatico trasparente anche allo scadere del JWT dopo 1 ora.
+  3. Il frontend (`AuthContext`) aggiorna l'identità dell'utente. Se l'utente è un `LIBRARIAN` o `ADMIN`, nella Navbar compare il link "Dashboard".
   4. Se un utente `MEMBER` tenta di forzare l'URL `/dashboard`, il componente React `ProtectedRoute` intercetta la violazione tramite la prop `allowedRoles={['LIBRARIAN', 'ADMIN']}` e reindirizza immediatamente il browser alla Home (`/`).
   5. Se un client malevolo tenta di interrogare direttamente le API `/api/admin/*`, la catena di middleware `authenticate` + `requireLibrarian` risponde con codice HTTP `403 Forbidden`.
 
@@ -204,7 +205,7 @@ sequenceDiagram
 
     Utente->>API: POST /api/auth/login { email, password }
     API->>DB: Verifica credenziali & recupero ruolo (MEMBER / LIBRARIAN)
-    API-->>Utente: HTTP 200 OK + Cookie HttpOnly (sb_access_token)
+    API-->>Utente: HTTP 200 OK + Cookie HttpOnly (sb_access_token, sb_refresh_token)
 
     alt Tentativo di accesso non autorizzato (Utente MEMBER su rotta /dashboard)
         Utente->>UI: Naviga su "/dashboard"
@@ -242,7 +243,7 @@ sequenceDiagram
      - Viene inserito un record `Loan` con `loanDate: now()` e `dueDate`.
      - La `Reservation` collegata viene aggiornata a stato `FULFILLED`.
      - La disponibilità del volume (`Book.quantity`) viene decrementata di 1.
-  5. **Restituzione:** Alla riconsegna fisica del libro, il bibliotecario clicca "Registra restituzione" nella sezione "Prestiti". Una transazione atomica imposta `returnedAt: now()` e incrementa nuovamente `Book.quantity` di 1.
+  5. **Restituzione:** Alla riconsegna fisica del libro, il bibliotecario clicca "Registra restituzione" nella sezione "Prestiti". Una transazione atomica (`prisma.$transaction`) imposta `returnedAt: now()`, incrementa nuovamente `Book.quantity` di 1 e ripulisce eventuali record di `Reservation` collegati all'utente e al libro (`deleteMany`) per consentire future prenotazioni dello stesso volume.
 
 ```mermaid
 sequenceDiagram
@@ -289,8 +290,8 @@ sequenceDiagram
     Biblio->>UI: Clicca "Registra restituzione"
     UI->>API: PATCH /api/admin/loans/:id/return
     API->>Service: adminReturnLoan(loanId)
-    Note over Service, DB: prisma.$transaction ([Loan.update, Book.update])
-    Service->>DB: 1. UPDATE Loan SET returnedAt = now()<br/>2. UPDATE Book SET quantity = quantity + 1
+    Note over Service, DB: prisma.$transaction ([Loan.update, Book.update, Reservation.deleteMany])
+    Service->>DB: 1. UPDATE Loan SET returnedAt = now()<br/>2. UPDATE Book SET quantity = quantity + 1<br/>3. DELETE Reservation WHERE bookId & userId
     DB-->>Service: Transazione committata
     Service-->>API: 200 OK
     API-->>UI: Risposta JSON
@@ -305,9 +306,9 @@ sequenceDiagram
 * **Pre-condizioni:** Accesso eseguito con privilegi amministrativi.
 * **Descrizione del Flusso:**
   1. Il bibliotecario seleziona la sezione "Catalogo" della Dashboard.
-  2. **Aggiunta Volume:** Cliccando su "Aggiungi libro", si apre un form modale che richiede titolo, autore, genere (`Category`), codice ISBN, anno di pubblicazione, numero di pagine, quantità disponibile, descrizione e URL della copertina.
+  2. **Aggiunta Volume:** Cliccando su "Aggiungi libro", si apre un form modale che richiede titolo, autore, genere (`Category`), codice ISBN, data di pubblicazione, numero di pagine, quantità disponibile, descrizione, URL della copertina e l'opzione booleana **"In evidenza" (`isFeatured`)** per esporre il titolo nella vetrina della Home Page.
   3. L'invio genera una richiesta `POST /api/admin/books`, memorizzando la nuova scheda nel database.
-  4. **Modifica Volume:** Cliccando su "Modifica", il modale viene precompilato con i dati attuali; al salvataggio viene invocata la rotta `PATCH /api/admin/books/:id`.
+  4. **Modifica Volume:** Cliccando su "Modifica", il modale viene precompilato con i dati attuali (incluso il flag `isFeatured`); al salvataggio viene invocata la rotta `PATCH /api/admin/books/:id`.
   5. **Cancellazione Protetta:** Se il bibliotecario tenta di eliminare un libro, il servizio applicativo verifica prima che non vi siano prestiti non restituiti (`returnedAt: null`) o prenotazioni attive (`PENDING` o `APPROVED`). In caso di conflitti, l'eliminazione viene respinta con apposito messaggio di errore, garantendo l'integrità del patrimonio e dei contratti in essere.
 
 ---
@@ -316,11 +317,11 @@ sequenceDiagram
 
 * **Attori:** Visitatore (lettura) o Iscritto `MEMBER` (lettura e invio recensione).
 * **Descrizione del Flusso:**
-  1. L'utente naviga la Home Page o il Catalogo filtrando per parola chiave, categoria o ordinamento (per titolo, anno o valutazione media).
-  2. Cliccando su un volume, accede alla pagina di dettaglio (`/books/:id`) che espone la disponibilità, la scheda bibliografica e le recensioni storiche aggregate.
+  1. L'utente naviga la Home Page — dove la sezione *"In evidenza"* (`GET /api/books?featured=true`) mostra i titoli selezionati (`isFeatured = true`) — oppure consulta il Catalogo filtrando per parola chiave, categoria o ordinamento (per titolo, anno o valutazione media). Tutte le copertine (sia con immagine `coverImagePath` sia con fallback editoriale tipografico) sono rese tramite il componente riutilizzabile tridimensionale **`Book3D`**.
+  2. Cliccando su un volume, accede alla pagina di dettaglio (`/books/:id`) che espone la disponibilità, la scheda bibliografica con copertina 3D e le recensioni storiche aggregate.
   3. Se autenticato, l'utente può compilare il box di recensione selezionando un punteggio da 1 a 5 stelle, un titolo e un commento testuale.
   4. L'invio invoca `POST /api/books/new-feedback`, protetta dai middleware `authenticate` e `requireUserLogged`.
-  5. Il backend registra il record `Feedback` associandolo all'ID utente verificato e ricalcola la media aggregata mostrata dinamicamente nell'interfaccia.
+  5. Il backend registra il record `Feedback` associandolo all'ID utente verificato e aggiorna la vista con la nuova media calcolata dinamicamente.
 
 ---
 
@@ -330,26 +331,27 @@ La tabella seguente riassume l'interfaccia di comunicazione esposta dal backend:
 
 | Metodo | Endpoint | Ruolo Richiesto | Descrizione |
 |---|---|---|---|
+| `GET` | `/api/health` (anche `/health`) | Pubblico | Health-check di processo per monitoring infrastrutturale |
 | `POST` | `/api/auth/register` | Pubblico | Registrazione di un nuovo lettore (`MEMBER`) |
-| `POST` | `/api/auth/login` | Pubblico | Autenticazione e rilascio cookie HttpOnly |
-| `POST` | `/api/auth/logout` | Autenticato | Revoca della sessione e cancellazione cookie |
-| `GET` | `/api/auth/me` | Autenticato | Ritorna il profilo dell'utente loggato |
-| `GET` | `/api/books` | Pubblico | Ricerca e consultazione catalogo con filtri |
+| `POST` | `/api/auth/login` | Pubblico | Autenticazione e rilascio cookie HttpOnly (`sb_access_token`, `sb_refresh_token`) |
+| `POST` | `/api/auth/logout` | Pubblico | Revoca della sessione (se presente token) e cancellazione cookie |
+| `GET` | `/api/auth/me` | Autenticato | Ritorna il profilo dell'utente loggato (con refresh trasparente via `authenticate`) |
+| `GET` | `/api/books` | Pubblico | Ricerca e consultazione catalogo con filtri (`search`, `category`, `sortBy`, `featured`) |
 | `GET` | `/api/books/:id` | Pubblico | Scheda dettagliata del singolo volume e recensioni |
-| `POST` | `/api/books/new-feedback` | Autenticato (`MEMBER`) | Invio di valutazione e commento |
-| `POST` | `/api/reservations` | Autenticato (`MEMBER`) | Creazione nuova richiesta di prenotazione |
-| `GET` | `/api/reservations/my` | Autenticato (`MEMBER`) | Elenco prenotazioni e prestiti personali |
-| `GET` | `/api/reservations/check/:bookId` | Autenticato (`MEMBER`) | Verifica stato prenotazione per un dato libro |
-| `PATCH` | `/api/reservations/:id/cancel` | Autenticato (`MEMBER`) | Annullamento di una prenotazione `PENDING`/`APPROVED` |
+| `POST` | `/api/books/new-feedback` | Autenticato (`authenticate` + `requireUserLogged`) | Invio di valutazione (1–5 stelle) e commento |
+| `POST` | `/api/reservations` | Autenticato (`authenticate` + `requireUserLogged`) | Creazione o riattivazione richiesta di prenotazione (`PENDING`) |
+| `GET` | `/api/reservations/my` | Autenticato (`authenticate` + `requireUserLogged`) | Elenco prenotazioni e prestiti personali |
+| `GET` | `/api/reservations/check/:bookId` | Autenticato (`authenticate` + `requireUserLogged`) | Verifica stato prenotazione per un dato libro |
+| `PATCH` | `/api/reservations/:id/cancel` | Autenticato (`authenticate` + `requireUserLogged`) | Annullamento di una prenotazione `PENDING`/`APPROVED` |
 | `GET` | `/api/admin/stats` | `LIBRARIAN` / `ADMIN` | Metriche sintetiche dashboard (KPI) |
-| `POST` | `/api/admin/books` | `LIBRARIAN` / `ADMIN` | Inserimento nuovo libro a catalogo |
-| `PATCH` | `/api/admin/books/:id` | `LIBRARIAN` / `ADMIN` | Aggiornamento metadati di un libro |
-| `DELETE` | `/api/admin/books/:id` | `LIBRARIAN` / `ADMIN` | Eliminazione libro (con controllo prestiti attivi) |
-| `GET` | `/api/admin/reservations` | `LIBRARIAN` / `ADMIN` | Elenco di tutte le prenotazioni con filtro stato |
-| `PATCH` | `/api/admin/reservations/:id/status` | `LIBRARIAN` / `ADMIN` | Modifica stato prenotazione (`APPROVED`, `REJECTED`, ecc.) |
-| `POST` | `/api/admin/reservations/:id/fulfill` | `LIBRARIAN` / `ADMIN` | Evasione prenotazione con creazione prestito |
-| `GET` | `/api/admin/loans` | `LIBRARIAN` / `ADMIN` | Elenco generale dei prestiti (attivi, scaduti, restituiti) |
-| `PATCH` | `/api/admin/loans/:id/return` | `LIBRARIAN` / `ADMIN` | Registrazione restituzione e reintegro scorta |
+| `POST` | `/api/admin/books` | `LIBRARIAN` / `ADMIN` | Inserimento nuovo libro a catalogo (incluso `isFeatured`) |
+| `PATCH` | `/api/admin/books/:id` | `LIBRARIAN` / `ADMIN` | Aggiornamento metadati e stato `isFeatured` di un libro |
+| `DELETE` | `/api/admin/books/:id` | `LIBRARIAN` / `ADMIN` | Eliminazione libro (bloccata se presenti prestiti attivi o prenotazioni `PENDING`/`APPROVED`) |
+| `GET` | `/api/admin/reservations` | `LIBRARIAN` / `ADMIN` | Elenco di tutte le prenotazioni con filtro opzionale per stato |
+| `PATCH` | `/api/admin/reservations/:id/status` | `LIBRARIAN` / `ADMIN` | Modifica stato prenotazione (`PENDING`, `APPROVED`, `REJECTED`, `CANCELLED`, `FULFILLED`) |
+| `POST` | `/api/admin/reservations/:id/fulfill` | `LIBRARIAN` / `ADMIN` | Evasione atomica prenotazione (`FULFILLED`) con creazione prestito e decremento copie |
+| `GET` | `/api/admin/loans` | `LIBRARIAN` / `ADMIN` | Elenco generale dei prestiti (`?activeOnly=true` opzionale) |
+| `PATCH` | `/api/admin/loans/:id/return` | `LIBRARIAN` / `ADMIN` | Registrazione restituzione, reintegro scorta e pulizia prenotazione |
 
 ---
 

@@ -67,8 +67,8 @@ sequenceDiagram
     UI->>API: PATCH /api/admin/loans/:id/return
     API->>Auth: authenticate + requireLibrarian
     API->>Service: adminReturnLoan(loanId)
-    Note over Service, DB: prisma.$transaction ([Loan.update, Book.update])
-    Service->>DB: 1. UPDATE Loan SET returnedAt = now()<br/>2. UPDATE Book SET quantity = quantity + 1
+    Note over Service, DB: prisma.$transaction ([Loan.update, Book.update, Reservation.deleteMany])
+    Service->>DB: 1. UPDATE Loan SET returnedAt = now()<br/>2. UPDATE Book SET quantity = quantity + 1<br/>3. DELETE Reservation WHERE bookId & userId
     DB-->>Service: Commit Transazione
     Service-->>API: 200 OK + Loan aggiornato
     API-->>UI: Risposta JSON
