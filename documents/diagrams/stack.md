@@ -60,6 +60,6 @@ flowchart LR
     Services --- ORM
     ORM --- PG
     Services -.-> AuthService
-    APIClient -- "HTTPS /api/* Same-Origin<br>JSON + Cookie HttpOnly<br>(SameSite=Lax)" --> Server
+    APIClient -- "HTTPS /api/* Same-Origin<br>JSON + Cookie HttpOnly<br>(SameSite=none)" --> Server
     Server -- "HTTP 200/201/400/401/403/404<br>+ Set-Cookie (30gg)" --> APIClient
 ```

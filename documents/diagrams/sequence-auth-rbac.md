@@ -1,6 +1,6 @@
 ## Diagramma di Sequenza: Autenticazione e Controllo degli Accessi (RBAC)
 
-Questo diagramma illustra come il sistema applicativo gestisce l'accesso alle risorse protette, includendo il flusso di autenticazione tramite cookie *first-party* (`SameSite=Lax` su proxy Netlify `/api/*`), il rinnovo trasparente della sessione con `sb_refresh_token` allo scadere del JWT (`auth.service.ts`) e il blocco delle rotte o API riservate.
+Questo diagramma illustra come il sistema applicativo gestisce l'accesso alle risorse protette, includendo il flusso di autenticazione tramite cookie *first-party* (`SameSite=none` su proxy Netlify `/api/*`), il rinnovo trasparente della sessione con `sb_refresh_token` allo scadere del JWT (`auth.service.ts`) e il blocco delle rotte o API riservate.
 
 ```mermaid
 sequenceDiagram
@@ -22,7 +22,7 @@ sequenceDiagram
     Supa-->>Backend: Token JWT (access_token 1h, refresh_token)
     Backend->>DB: prisma.user.findUnique({ where: { email } })
     DB-->>Backend: Dati Utente & Ruolo (MEMBER / LIBRARIAN / ADMIN)
-    Backend-->>Browser: 200 OK + Set-Cookie: sb_access_token & sb_refresh_token (HttpOnly, Secure, SameSite: Lax, 30gg)
+    Backend-->>Browser: 200 OK + Set-Cookie: sb_access_token & sb_refresh_token (HttpOnly, Secure, SameSite: none, 30gg)
     Browser-->>Utente: Login completato, stato memorizzato in AuthContext
 
     %% Scenario 2: Verifica Sessione & Refresh Trasparente

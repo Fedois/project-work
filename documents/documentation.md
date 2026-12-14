@@ -16,7 +16,7 @@ Il sistema adotta un'architettura **client-server a tre livelli (Three-Tier Arch
 
 - **Elaborazione:** Distribuita tra client (rendering dichiarativo, gestione dello stato con React Context, filtri dinamici lato visualizzazione) e server (elaborazione delle regole di business, autorizzazione crittografica delle sessioni, aggregazione analitica dei dati).
 - **Memorizzazione:** La persistenza garantisce proprietà **ACID** (Atomicità, Coerenza, Isolamento, Durabilità). I dati transazionali (es. evasione di una prenotazione con emissione prestito e decremento copie) vengono eseguiti all'interno di blocchi transazionali atomici (`prisma.$transaction`).
-- **Comunicazione:** Avviene su protocollo HTTP/HTTPS mediante API REST stateless. L'autenticazione e la persistenza della sessione sono affidate a **Cookie HttpOnly (`sb_access_token` e `sb_refresh_token`)** con policy `SameSite: Lax` e durata di 30 giorni, veicolati su contesto *first-party* grazie al reverse proxy `/api/*` di Netlify (`_redirects`) verso Render (compatibile con Safari ITP). I middleware applicativi gestiscono inoltre il rinnovo trasparente dei token JWT scaduti con deduplicazione delle richieste concorrenti e intestazioni `Cache-Control: no-store` / `Vary: Cookie`.
+- **Comunicazione:** Avviene su protocollo HTTP/HTTPS mediante API REST stateless. L'autenticazione e la persistenza della sessione sono affidate a **Cookie HttpOnly (`sb_access_token` e `sb_refresh_token`)** con policy `SameSite: none` in produzione, e durata di 30 giorni, veicolati su contesto *first-party* grazie al reverse proxy `/api/*` di Netlify (`_redirects`) verso Render (compatibile con Safari ITP). I middleware applicativi gestiscono inoltre il rinnovo trasparente dei token JWT scaduti con deduplicazione delle richieste concorrenti e intestazioni `Cache-Control: no-store` / `Vary: Cookie`.
 
 ```mermaid
 flowchart TB
@@ -189,7 +189,7 @@ flowchart LR
 * **Pre-condizioni:** L'utente accede alla piattaforma.
 * **Descrizione del Flusso:**
   1. L'utente invia credenziali via `POST /api/auth/login` (instradato in produzione in same-origin dal proxy `/api/*` di Netlify verso Render).
-  2. Il server valida le credenziali con Supabase Auth e legge il profilo su PostgreSQL; se valido, deposita i cookie crittografati `sb_access_token` e `sb_refresh_token` (`HttpOnly`, `Secure` in produzione, `SameSite: Lax`, durata 30 giorni) per consentire il rinnovo automatico trasparente anche allo scadere del JWT dopo 1 ora.
+  2. Il server valida le credenziali con Supabase Auth e legge il profilo su PostgreSQL; se valido, deposita i cookie crittografati `sb_access_token` e `sb_refresh_token` (`HttpOnly`, `Secure` e `SameSite: none` in produzione, con durata 30 giorni) per consentire il rinnovo automatico trasparente anche allo scadere del JWT dopo 1 ora.
   3. Il frontend (`AuthContext`) aggiorna l'identità dell'utente. Se l'utente è un `LIBRARIAN` o `ADMIN`, nella Navbar compare il link "Dashboard".
   4. Se un utente `MEMBER` tenta di forzare l'URL `/dashboard`, il componente React `ProtectedRoute` intercetta la violazione tramite la prop `allowedRoles={['LIBRARIAN', 'ADMIN']}` e reindirizza immediatamente il browser alla Home (`/`).
   5. Se un client malevolo tenta di interrogare direttamente le API `/api/admin/*`, la catena di middleware `authenticate` + `requireLibrarian` risponde con codice HTTP `403 Forbidden`.
