@@ -56,6 +56,10 @@ export default function ReservationsManagement({ onNavigateToLoans }: Props) {
   }, [fetchReservations]);
 
   const handleStatusChange = async (id: string, newStatus: string) => {
+    if (!confirm("Procedere con l'operazione?")){
+      return
+    }
+
     try {
       setUpdatingId(id);
       const updated = await adminUpdateReservationStatus(id, newStatus);
@@ -207,18 +211,6 @@ export default function ReservationsManagement({ onNavigateToLoans }: Props) {
                         </button>
                       )}
 
-                      {/* PENDING / APPROVED → CANCELLED */}
-                      {(res.status === 'PENDING' || res.status === 'APPROVED') && (
-                        <button
-                          className={`${styles.btn} ${styles.btnOutline} ${styles.btnSmall}`}
-                          disabled={updatingId === res.id}
-                          onClick={() => handleStatusChange(res.id, 'CANCELLED')}
-                        >
-                          <Ban size={12} />
-                          Annulla
-                        </button>
-                      )}
-
                       {/* APPROVED → FULFILLED (crea prestito) */}
                       {res.status === 'APPROVED' && (
                         <button
@@ -257,8 +249,7 @@ export default function ReservationsManagement({ onNavigateToLoans }: Props) {
           <div className={styles.modal} style={{ maxWidth: 400 }}>
             <h2 className={styles.modalTitle}>Registra prestito</h2>
             <p style={{ color: '#6b7280', fontSize: '.88rem', margin: '0 0 20px' }}>
-              Specifica la data entro cui il libro deve essere restituito. Verrà creato un prestito
-              e la prenotazione sarà marcata come <strong>FULFILLED</strong>.
+              Specifica la data entro cui il libro deve essere restituito e verrà creato un prestito
             </p>
             <div className={styles.formGroup} style={{ marginBottom: 8 }}>
               <label className={styles.formLabel}>Data di scadenza *</label>

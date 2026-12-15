@@ -369,11 +369,12 @@ A supporto della verifica del corretto funzionamento degli scenari sopra descrit
 | **Libro in prestito** | Interfaccia mostra il libro attualmente in prestito | `reservationFulfilled.png` |
 | **Autenticazione & Accesso** | Moduli di registrazione nuovo utente e login sicuro | `register.png`, `login.png` |
 | **Navbar & Ruoli Utente** | Visualizzazione dinamica delle opzioni in base al ruolo (`MEMBER` vs `LIBRARIAN`) | `navbarMember.png`, `navbarLibrarian.png` |
-| **Area Personale Iscritto** | Sezione "I miei libri" con storico prenotazioni, stati e prestiti in corso | `myBooks.png` |
+| **Area Personale Iscritto** | Sezione "Le mie prenotazioni" con storico prenotazioni, stati e prestiti in corso | `myBooks.png` |
 | **Dashboard Bibliotecario** | Panoramica sintetica con 5 indicatori chiave (libri, iscritti, prestiti, scadenze) | `dashboard.png` |
 | **Gestione Catalogo (CRUD)** | Tabella libri con azioni di modifica e rimozione protetta | `catalogManagement.png` |
 | **Nuovo Volume a Catalogo** | Modale per l'aggiunta di un libro con campi bibliografici e giacenza | `addNewBooksModal.png` |
 | **Modifica Volume a Catalogo** | Modale per la modifica di un libro con campi bibliografici e giacenza | `editBookModal.png` |
 | **Gestione Prenotazioni** | Interfaccia per approvare, rifiutare ed evadere le prenotazioni degli utenti | `reservationsManagement.png` |
+| **Crea Prestito** | Modale per registrare un prestito nel momento in cui una prenotazione risulta approvata | `createLoan.png` |
 | **Monitoraggio Prestiti** | Elenco prestiti attivi, scaduti e gestione restituzione al desk | `loansManegement.png` |
 
