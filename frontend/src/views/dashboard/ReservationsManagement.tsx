@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { ClipboardList, CheckCircle2, XCircle, Ban, BookMarked } from 'lucide-react';
+import { ClipboardList, CheckCircle2, XCircle, BookMarked } from 'lucide-react';
 import {
   adminGetReservations,
   adminUpdateReservationStatus,
