@@ -158,7 +158,7 @@ export default function FeedbackSection({ bookId, feedbacks, stats, onFeedbackAd
               Lascia una recensione
             </h3>
             <p className={styles.formSubtitle}>
-              Hai letto questo libro? Condividi la tua esperienza con la comunità di Hubiblio.
+              Hai letto questo libro? Condividi la tua esperienza con la comunità di Bibliois.
             </p>
           </div>
 
@@ -256,10 +256,10 @@ export default function FeedbackSection({ bookId, feedbacks, stats, onFeedbackAd
             const initials = `${firstName[0] || 'U'}${lastName[0] || ''}`.toUpperCase();
             const reviewDate = feedback.createdAt
               ? new Date(feedback.createdAt).toLocaleDateString('it-IT', {
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric',
-                })
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              })
               : 'Di recente';
 
             return (

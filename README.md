@@ -1,5 +1,5 @@
-# Hubiblio
-Piattaforma digitale per la gestione dei servizi di una biblioteca, disponibile su [https://hubiblio.netlify.app](https://hubiblio.netlify.app)
+# Bibliois
+Piattaforma digitale per la gestione dei servizi di una biblioteca, disponibile su [https://bibliois.netlify.app](https://bibliois.netlify.app)
 
 ## Documentazione
 Tutta la documentazione del progetto, inclusi gli screenshots, è disponibile nella cartella [documenti](./documents/).

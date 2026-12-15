@@ -96,7 +96,7 @@ export default function Register() {
   return (
     <LayoutAuth
       title="Crea il tuo account"
-      subtitle="Unisciti a Hubiblio per accedere al catalogo digitale, prenotare letture e gestire la tua libreria"
+      subtitle="Unisciti a Bibliois per accedere al catalogo digitale, prenotare letture e gestire la tua libreria"
     >
       {confirmationNotice ? (
         <div className={styles.form}>

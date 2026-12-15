@@ -21,7 +21,7 @@ export default function LayoutAuth({ title, subtitle, children }: LayoutAuthProp
       <div className={styles.authCard}>
         <div className={styles.header}>
           <div className={styles.logoContainer}>
-            <Link to="/" aria-label="Hubiblio Home">
+            <Link to="/" aria-label="Bibliois Home">
               <Logo variant="default" />
             </Link>
           </div>

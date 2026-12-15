@@ -77,7 +77,7 @@ export default function Navbar() {
     <header className={`${styles.navbar} ${scrolled ? styles.scrolled : ''}`}>
       <nav className={styles.inner} aria-label="Navigazione principale">
         {/* Logo */}
-        <Link to="/" aria-label="Hubiblio – home">
+        <Link to="/" aria-label="Bibliois – home">
           <Logo variant="default" />
         </Link>
 

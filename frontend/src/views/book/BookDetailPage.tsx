@@ -184,7 +184,7 @@ export default function BookDetailPage() {
 
   // Render Loading / Error states
   if (loading) {
-    return <LoadingBox title="Apertura del volume in corso..." text="Stiamo recuperando i dettagli del libro dalla biblioteca digitale Hubiblio." />
+    return <LoadingBox title="Apertura del volume in corso..." text="Stiamo recuperando i dettagli del libro dalla biblioteca digitale Bibliois." />
   }
 
   // Render Not Found state if there is an error or the book is not found
@@ -477,10 +477,10 @@ export default function BookDetailPage() {
         </article>
 
         {/* ── Feedback & Reviews Section ─────────────────────────────────── */}
-        <FeedbackSection 
-          bookId={book.id} 
-          feedbacks={sortedFeedbacks} 
-          stats={reviewStats} 
+        <FeedbackSection
+          bookId={book.id}
+          feedbacks={sortedFeedbacks}
+          stats={reviewStats}
           onFeedbackAdded={handleFeedbackAdded}
         />
       </div>

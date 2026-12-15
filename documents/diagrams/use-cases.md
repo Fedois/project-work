@@ -1,6 +1,6 @@
 ## Diagramma dei Casi d'Uso (Use Case Diagram)
 
-Il seguente diagramma descrive gli attori del sistema (**Visitatore non autenticato**, **Iscritto / Member** e **Bibliotecario / Admin**) e le relative interazioni con la piattaforma Hubiblio.
+Il seguente diagramma descrive gli attori del sistema (**Visitatore non autenticato**, **Iscritto / Member** e **Bibliotecario / Admin**) e le relative interazioni con la piattaforma Bibliois.
 
 ```mermaid
 flowchart LR

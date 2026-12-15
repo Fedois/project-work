@@ -1,6 +1,6 @@
 # Documentazione Tecnica del Prototipo e Scenari d'Uso
 
-La presente sezione documenta l'architettura tecnica, il modello dati, i casi d'uso e gli scenari operativi del prototipo sviluppato per la piattaforma di gestione bibliotecaria **Hubiblio**, in conformità con i requisiti del Project Work nell'area scientifico-disciplinare **INF/01 (Informatica)**.
+La presente sezione documenta l'architettura tecnica, il modello dati, i casi d'uso e gli scenari operativi del prototipo sviluppato per la piattaforma di gestione bibliotecaria **Bibliois**, in conformità con i requisiti del Project Work nell'area scientifico-disciplinare **INF/01 (Informatica)**.
 
 ---
 

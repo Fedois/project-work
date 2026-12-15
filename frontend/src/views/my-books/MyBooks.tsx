@@ -264,7 +264,7 @@ export default function MyBooks() {
             </h2>
             <p className={styles.stateSubtitle}>
               {counts.total === 0
-                ? 'Non hai ancora inviato richieste di prestito. Esplora il catalogo di Hubiblio e prenota il tuo prossimo libro in pochi istanti.'
+                ? 'Non hai ancora inviato richieste di prestito. Esplora il catalogo di Bibliois e prenota il tuo prossimo libro in pochi istanti.'
                 : 'Nessuna prenotazione o prestito corrisponde al filtro selezionato. Prova a selezionare un’altra categoria o torna a tutti i libri.'}
             </p>
             {counts.total === 0 ? (

@@ -25,11 +25,11 @@ const NAV_ITEMS: {
   label: string;
   icon: React.ReactNode;
 }[] = [
-  { id: 'overview', label: 'Panoramica', icon: <LayoutDashboard size={16} /> },
-  { id: 'catalog', label: 'Catalogo', icon: <BookOpen size={16} /> },
-  { id: 'reservations', label: 'Prenotazioni', icon: <ClipboardList size={16} /> },
-  { id: 'loans', label: 'Prestiti', icon: <BookMarked size={16} /> },
-];
+    { id: 'overview', label: 'Panoramica', icon: <LayoutDashboard size={16} /> },
+    { id: 'catalog', label: 'Catalogo', icon: <BookOpen size={16} /> },
+    { id: 'reservations', label: 'Prenotazioni', icon: <ClipboardList size={16} /> },
+    { id: 'loans', label: 'Prestiti', icon: <BookMarked size={16} /> },
+  ];
 
 const SECTION_TITLES: Record<DashboardSection, string> = {
   overview: 'Panoramica',
@@ -75,7 +75,7 @@ export default function Dashboard() {
         <div className={styles.sidebarLogo}>
           <p className={styles.sidebarTitle}>
             <Library size={16} style={{ display: 'inline', marginRight: 6, verticalAlign: 'middle' }} />
-            Hubiblio
+            Bibliois
           </p>
           <p className={styles.sidebarSubtitle}>Pannello Bibliotecario</p>
         </div>

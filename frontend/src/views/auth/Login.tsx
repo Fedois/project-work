@@ -74,7 +74,7 @@ export default function Login() {
   return (
     <LayoutAuth
       title="Bentornato"
-      subtitle="Accedi al tuo account Hubiblio per gestire i tuoi prestiti e scoprire nuovi libri"
+      subtitle="Accedi al tuo account Bibliois per gestire i tuoi prestiti e scoprire nuovi libri"
     >
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
         {errorMessage && (
@@ -153,13 +153,13 @@ export default function Login() {
         </button>
 
         <div>
-            <b>Account Membro</b><br></br>
-            email: member@example.com <br></br> password: password
+          <b>Account Membro</b><br></br>
+          email: member@example.com <br></br> password: password
         </div>
 
         <div>
-            <b>Account Bibliotecario</b><br></br>
-            email: librarian@example.com <br></br> password: password
+          <b>Account Bibliotecario</b><br></br>
+          email: librarian@example.com <br></br> password: password
         </div>
 
         <div className={styles.footer}>
