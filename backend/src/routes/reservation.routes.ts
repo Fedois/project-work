@@ -5,12 +5,12 @@ import {
   checkBookReservation,
   cancelReservation,
 } from "../controllers/reservation.controller.js";
-import { authenticate, requireUserLogged } from "../middleware/auth.middleware.js";
+import { authenticate, requireMember } from "../middleware/auth.middleware.js";
 
 const router = Router();
 
-// Only authenticated and logged users can access these routes
-router.use(authenticate, requireUserLogged);
+// Reservations are available to MEMBER; LIBRARIAN is restricted to dashboard endpoints
+router.use(authenticate, requireMember);
 
 router.post("/", createReservation);
 router.get("/my", getMyReservations);

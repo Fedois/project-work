@@ -17,7 +17,7 @@ sequenceDiagram
     Note over Utente, DB: FASE 1: Invio Richiesta Prenotazione
     Utente->>UI: Clicca su "Prenota questo libro"
     UI->>API: POST /api/reservations { bookId } (Cookie HttpOnly)
-    API->>Auth: authenticate + requireUserLogged
+    API->>Auth: authenticate + requireMember
     Auth-->>API: Utente autenticato (res.locals.user)
     API->>Service: createOrUpdateReservation(userId, bookId)
     Service->>DB: prisma.reservation.create({ status: 'PENDING' })

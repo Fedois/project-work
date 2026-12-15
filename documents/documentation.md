@@ -320,7 +320,7 @@ sequenceDiagram
   1. L'utente naviga la Home Page — dove la sezione *"In evidenza"* (`GET /api/books?featured=true`) mostra i titoli selezionati (`isFeatured = true`) — oppure consulta il Catalogo filtrando per parola chiave, categoria o ordinamento (per titolo, anno o valutazione media). Tutte le copertine (sia con immagine `coverImagePath` sia con fallback editoriale tipografico) sono rese tramite il componente riutilizzabile tridimensionale **`Book3D`**.
   2. Cliccando su un volume, accede alla pagina di dettaglio (`/books/:id`) che espone la disponibilità, la scheda bibliografica con copertina 3D e le recensioni storiche aggregate.
   3. Se autenticato, l'utente può compilare il box di recensione selezionando un punteggio da 1 a 5 stelle, un titolo e un commento testuale.
-  4. L'invio invoca `POST /api/books/new-feedback`, protetta dai middleware `authenticate` e `requireUserLogged`.
+  4. L'invio invoca `POST /api/books/new-feedback`, protetta dai middleware `authenticate` e `requireMember`.
   5. Il backend registra il record `Feedback` associandolo all'ID utente verificato e aggiorna la vista con la nuova media calcolata dinamicamente.
 
 ---
@@ -338,20 +338,20 @@ La tabella seguente riassume l'interfaccia di comunicazione esposta dal backend:
 | `GET` | `/api/auth/me` | Autenticato | Ritorna il profilo dell'utente loggato (con refresh trasparente via `authenticate`) |
 | `GET` | `/api/books` | Pubblico | Ricerca e consultazione catalogo con filtri (`search`, `category`, `sortBy`, `featured`) |
 | `GET` | `/api/books/:id` | Pubblico | Scheda dettagliata del singolo volume e recensioni |
-| `POST` | `/api/books/new-feedback` | Autenticato (`authenticate` + `requireUserLogged`) | Invio di valutazione (1–5 stelle) e commento |
-| `POST` | `/api/reservations` | Autenticato (`authenticate` + `requireUserLogged`) | Creazione o riattivazione richiesta di prenotazione (`PENDING`) |
-| `GET` | `/api/reservations/my` | Autenticato (`authenticate` + `requireUserLogged`) | Elenco prenotazioni e prestiti personali |
-| `GET` | `/api/reservations/check/:bookId` | Autenticato (`authenticate` + `requireUserLogged`) | Verifica stato prenotazione per un dato libro |
-| `PATCH` | `/api/reservations/:id/cancel` | Autenticato (`authenticate` + `requireUserLogged`) | Annullamento di una prenotazione `PENDING`/`APPROVED` |
-| `GET` | `/api/admin/stats` | `LIBRARIAN` / `ADMIN` | Metriche sintetiche dashboard |
-| `POST` | `/api/admin/books` | `LIBRARIAN` / `ADMIN` | Inserimento nuovo libro a catalogo (incluso `isFeatured`) |
-| `PATCH` | `/api/admin/books/:id` | `LIBRARIAN` / `ADMIN` | Aggiornamento metadati e stato `isFeatured` di un libro |
-| `DELETE` | `/api/admin/books/:id` | `LIBRARIAN` / `ADMIN` | Eliminazione libro (bloccata se presenti prestiti attivi o prenotazioni `PENDING`/`APPROVED`) |
-| `GET` | `/api/admin/reservations` | `LIBRARIAN` / `ADMIN` | Elenco di tutte le prenotazioni con filtro opzionale per stato |
-| `PATCH` | `/api/admin/reservations/:id/status` | `LIBRARIAN` / `ADMIN` | Modifica stato prenotazione (`PENDING`, `APPROVED`, `REJECTED`, `CANCELLED`, `FULFILLED`) |
-| `POST` | `/api/admin/reservations/:id/fulfill` | `LIBRARIAN` / `ADMIN` | Evasione atomica prenotazione (`FULFILLED`) con creazione prestito e decremento copie |
-| `GET` | `/api/admin/loans` | `LIBRARIAN` / `ADMIN` | Elenco generale dei prestiti (`?activeOnly=true` opzionale) |
-| `PATCH` | `/api/admin/loans/:id/return` | `LIBRARIAN` / `ADMIN` | Registrazione restituzione, reintegro scorta e pulizia prenotazione |
+| `POST` | `/api/books/new-feedback` | Autenticato (`authenticate` + `requireMember`) | Invio di valutazione (1–5 stelle) e commento |
+| `POST` | `/api/reservations` | Autenticato (`authenticate` + `requireMember`) | Creazione o riattivazione richiesta di prenotazione (`PENDING`) |
+| `GET` | `/api/reservations/my` | Autenticato (`authenticate` + `requireMember`) | Elenco prenotazioni e prestiti personali |
+| `GET` | `/api/reservations/check/:bookId` | Autenticato (`authenticate` + `requireMember`) | Verifica stato prenotazione per un dato libro |
+| `PATCH` | `/api/reservations/:id/cancel` | Autenticato (`authenticate` + `requireMember`) | Annullamento di una prenotazione `PENDING`/`APPROVED` |
+| `GET` | `/api/admin/stats` | `authenticate` + `requireLibrarian` | Metriche sintetiche dashboard |
+| `POST` | `/api/admin/books` | `authenticate` + `requireLibrarian` | Inserimento nuovo libro a catalogo (incluso `isFeatured`) |
+| `PATCH` | `/api/admin/books/:id` | `authenticate` + `requireLibrarian` | Aggiornamento metadati e stato `isFeatured` di un libro |
+| `DELETE` | `/api/admin/books/:id` | `authenticate` + `requireLibrarian` | Eliminazione libro (bloccata se presenti prestiti attivi o prenotazioni `PENDING`/`APPROVED`) |
+| `GET` | `/api/admin/reservations` | `authenticate` + `requireLibrarian` | Elenco di tutte le prenotazioni con filtro opzionale per stato |
+| `PATCH` | `/api/admin/reservations/:id/status` | `authenticate` + `requireLibrarian` | Modifica stato prenotazione (`PENDING`, `APPROVED`, `REJECTED`, `CANCELLED`, `FULFILLED`) |
+| `POST` | `/api/admin/reservations/:id/fulfill` | `authenticate` + `requireLibrarian` | Evasione atomica prenotazione (`FULFILLED`) con creazione prestito e decremento copie |
+| `GET` | `/api/admin/loans` | `authenticate` + `requireLibrarian` | Elenco generale dei prestiti (`?activeOnly=true` opzionale) |
+| `PATCH` | `/api/admin/loans/:id/return` | `authenticate` + `requireLibrarian` | Registrazione restituzione, reintegro scorta e pulizia prenotazione |
 
 ---
 

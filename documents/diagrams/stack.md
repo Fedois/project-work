@@ -41,7 +41,7 @@ flowchart LR
     subgraph AppTier["Livello Applicativo<br>(Backend REST API - Render)"]
         Server["Express Web Server v5<br>(Node.js v24 +<br>TypeScript)"]
         ProxyConf["Reverse Proxy & Cache<br>(trust proxy + no-store<br>+ Vary: Cookie)"]
-        AuthMid["Security Middleware<br>(authenticate, cookies.ts,<br>requireLibrarian, requireUserLogged)"]
+        AuthMid["Security Middleware<br>(authenticate, cookies.ts,<br>requireLibrarian, requireMember)"]
         Controllers["Controller Layer<br>(auth, book,<br>reservation, admin)"]
         Services["Service Layer<br>(business logic,<br>prisma.$transaction,<br>refresh cache 15s)"]
         ORM["Prisma ORM Client<br>(Type-Safe<br>Database Access)"]

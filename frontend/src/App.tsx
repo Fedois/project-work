@@ -30,28 +30,35 @@ export default function App() {
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            {/* Public pages blocked for LIBRARIAN (who only accesses /dashboard) */}
             <Route
-              path="/"
-              element={
-                <>
-                  <Navbar />
-                  <Home />
-                  <Footer />
-                </>
-              }
-            />
+              element={<ProtectedRoute requireAuth={false} blockedRoles={['LIBRARIAN']} unauthorizedRedirect="/dashboard" />}
+            >
+              <Route
+                path="/"
+                element={
+                  <>
+                    <Navbar />
+                    <Home />
+                    <Footer />
+                  </>
+                }
+              />
+              <Route
+                path="/books/:id"
+                element={
+                  <>
+                    <Navbar />
+                    <BookDetailPage />
+                    <Footer />
+                  </>
+                }
+              />
+            </Route>
+            {/* Protected route for MEMBER only (LIBRARIAN redirected to /dashboard) */}
             <Route
-              path="/books/:id"
-              element={
-                <>
-                  <Navbar />
-                  <BookDetailPage />
-                  <Footer />
-                </>
-              }
-            />
-            {/* Protected route for logged in users (any authenticated user) */}
-            <Route element={<ProtectedRoute />}>
+              element={<ProtectedRoute allowedRoles={['MEMBER']} unauthorizedRedirect="/dashboard" />}
+            >
               <Route
                 path="/my-books"
                 element={
@@ -63,9 +70,9 @@ export default function App() {
                 }
               />
             </Route>
-            {/* Protected route for LIBRARIAN and ADMIN */}
+            {/* Protected route for LIBRARIAN */}
             <Route
-              element={<ProtectedRoute allowedRoles={['LIBRARIAN', 'ADMIN']} unauthorizedRedirect="/"/>}>
+              element={<ProtectedRoute allowedRoles={['LIBRARIAN']} unauthorizedRedirect="/"/>}>
               <Route path="/dashboard" element={<Dashboard />} />
             </Route>
           </Routes>

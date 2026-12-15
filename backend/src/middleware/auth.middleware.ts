@@ -37,25 +37,23 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
   }
 }
 
-/**
- * Middleware that verifies whether the user has the LIBRARIAN or ADMIN role. It must be used after `authenticate`.
- */
-export function requireLibrarian(_req: Request, res: Response, next: NextFunction) {
-  const user = res.locals.user;
-  if (!user || (user.role !== "LIBRARIAN" && user.role !== "ADMIN")) {
-    res.status(403).json({ status: "error", message: "Accesso negato: richiesto ruolo LIBRARIAN o ADMIN" });
-    return;
-  }
-  next();
+// Middleware that restricts route access to specific user roles (ADMIN can access any route).
+function requireRoles(...allowedRoles: string[]) {
+  return (_req: Request, res: Response, next: NextFunction) => {
+    const user = res.locals.user;
+    if (!user || !['ADMIN', ...allowedRoles].includes(user.role)) {
+      res.status(403).json({ 
+        status: "error", 
+        message: `Accesso negato: richiesto ruolo ADMIN, ${allowedRoles.join(" o ")}` 
+      });
+      return;
+    }
+    next();
+  };
 }
 
-/**
- * Middleware that verifies whether the user is logged in. It must be used after `authenticate`.
- */ 
-export function requireUserLogged(_req: Request, res: Response, next: NextFunction){
-  if (!res.locals.user) {
-    res.status(401).json({ status: "error", message: "Devi essere loggato per accedere a questa pagina" });
-    return;
-  }
-  next();
-}
+// Middleware that verifies whether the user has the LIBRARIAN role. Must be used after `authenticate`.
+export const requireLibrarian = requireRoles("LIBRARIAN")
+
+// Middleware that verifies wheter the user has the MEMBER role. Must be used after `authenticate`.
+export const requireMember = requireRoles("MEMBER");

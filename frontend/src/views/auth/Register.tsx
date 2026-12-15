@@ -20,10 +20,9 @@ export default function Register() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [confirmationNotice, setConfirmationNotice] = useState<string | null>(null);
 
-  // Se l'utente è già autenticato, reindirizza alla home
   useEffect(() => {
     if (!authLoading && user) {
-      navigate('/', { replace: true });
+      navigate(user.role === 'LIBRARIAN' ? '/dashboard' : '/', { replace: true });
     }
   }, [user, authLoading, navigate]);
 

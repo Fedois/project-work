@@ -16,9 +16,13 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  //if user is already authenticated redirect to home
+  // Redirect authenticated users according to role (LIBRARIAN only accesses /dashboard)
   useEffect(() => {
     if (!authLoading && user) {
+      if (user.role === 'LIBRARIAN') {
+        navigate('/dashboard', { replace: true });
+        return;
+      }
       const from = (location.state as { from?: { pathname: string } })?.from?.pathname || '/';
       navigate(from, { replace: true });
     }
@@ -42,7 +46,7 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const { error } = await signIn({
+      const { user: signedInUser, error } = await signIn({
         email: trimmedEmail,
         password,
       });
@@ -58,6 +62,11 @@ export default function Login() {
         }
         setErrorMessage(msg);
         setLoading(false);
+        return;
+      }
+
+      if (signedInUser?.role === 'LIBRARIAN') {
+        navigate('/dashboard', { replace: true });
         return;
       }
 
