@@ -35,7 +35,7 @@ flowchart LR
         UI["Interfaccia Utente<br>(React 19+<br>TypeScript + Vite)"]
         State["State Management<br>(Context API:<br>AuthContext,<br>ToastContext)"]
         Routing["Client Routing<br>(React Router v7 +<br>ProtectedRoute RBAC)"]
-        APIClient["API Client<br>(apiFetch no-store)<br>+ Proxy _redirects /api/*"]
+        APIClient["API Client<br>(apiFetch)<br>+ Proxy _redirects /api/*"]
     end
 
     subgraph AppTier["Livello Applicativo<br>(Backend REST API - Render)"]
@@ -60,6 +60,6 @@ flowchart LR
     Services --- ORM
     ORM --- PG
     Services -.-> AuthService
-    APIClient -- "HTTPS /api/* Same-Origin<br>JSON + Cookie HttpOnly<br>(SameSite=none)" --> Server
-    Server -- "HTTP 200/201/400/401/403/404<br>+ Set-Cookie (30gg)" --> APIClient
+    APIClient -- "HTTPS /api/* Same-Origin<br>JSON + Cookie HttpOnly<br>" --> Server
+    Server -- "HTTP 200/201/400/401/403/404<br>+ Set-Cookie" --> APIClient
 ```

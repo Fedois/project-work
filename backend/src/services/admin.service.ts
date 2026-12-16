@@ -196,11 +196,12 @@ export async function adminFulfillReservation(reservationId: string, dueDate: st
   });
 
   if (!reservation) throw new Error("Prenotazione non trovata");
+  if (reservation.book.quantity === 0) throw new Error("Libro non disponibile")
   if (reservation.status !== ReservationStatus.APPROVED) {
     throw new Error("Solo le prenotazioni in stato APPROVED possono essere evase");
   }
 
-  // Create the loan, mark reservation as FULFILLED and decrement book available quantity in a single transaction
+  // Create the loan, mark reservation as FULFILLED and decrement book quantity in a single transaction
   const [loan] = await prisma.$transaction([
     prisma.loan.create({
       data: {
@@ -222,11 +223,7 @@ export async function adminFulfillReservation(reservationId: string, dueDate: st
     }),
     prisma.book.update({
       where: { id: reservation.bookId },
-      data: {
-        quantity: {
-          decrement: reservation.book.quantity > 0 ? 1 : 0,
-        },
-      },
+      data: { quantity: { decrement: 1 } },
     }),
   ]);
 
