@@ -368,7 +368,7 @@ A supporto della verifica del corretto funzionamento degli scenari sopra descrit
 | **Prenotazione approvata** | Interfaccia mostra la prenotazione del libro approvata | `reservationApproved.png` |
 | **Libro in prestito** | Interfaccia mostra il libro attualmente in prestito | `reservationFulfilled.png` |
 | **Autenticazione & Accesso** | Moduli di registrazione nuovo utente e login sicuro | `register.png`, `login.png` |
-| **Navbar & Ruoli Utente** | Visualizzazione dinamica delle opzioni in base al ruolo (`MEMBER` vs `LIBRARIAN`) | `navbarMember.png`, `navbarLibrarian.png` |
+| **Navbar utente iscritto** | Visualizzazione dinamica delle opzioni in base al ruolo `MEMBER` | `navbarMember.png` |
 | **Area Personale Iscritto** | Sezione "Le mie prenotazioni" con storico prenotazioni, stati e prestiti in corso | `myBooks.png` |
 | **Dashboard Bibliotecario** | Panoramica sintetica con 5 indicatori chiave (libri, iscritti, prestiti, scadenze) | `dashboard.png` |
 | **Gestione Catalogo (CRUD)** | Tabella libri con azioni di modifica e rimozione protetta | `catalogManagement.png` |
