@@ -5,7 +5,7 @@ import Logo from '../components/Logo';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import styles from './Navbar.module.css';
-import { ROLES_LABEL } from '../types/auth';
+import { type UserRole, ROLES_LABEL } from '../types/auth';
 
 const NAV_LINKS = [
   { label: 'Catalogo', href: '/#catalog' },
@@ -135,7 +135,7 @@ export default function Navbar() {
                     <p className={styles.dropdownUserEmail}>{user.email}</p>
                     {isAdmin && (
                       <p style={{ fontSize: '.72rem', color: '#7c3aed', fontWeight: 600, margin: '2px 0 0' }}>
-                        {ROLES_LABEL[user.role]}
+                        {ROLES_LABEL[user.role as UserRole]}
                       </p>
                     )}
                   </div>

@@ -36,6 +36,8 @@ export interface AuthState {
   loading: boolean;
 }
 
+export type UserRole = 'ADMIN' | 'LIBRARIAN' | 'MEMBER';
+
 export interface AuthContextType extends AuthState {
   signUp: (data: SignUpData) => Promise<{
     user: User | null;
@@ -52,7 +54,7 @@ export interface AuthContextType extends AuthState {
 }
 
 // UI Helper
-export const ROLES_LABEL = {
+export const ROLES_LABEL: Record<UserRole, string> = {
   ADMIN: 'Amministratore',
   LIBRARIAN: 'Bibliotecario',
   MEMBER: 'Iscritto',

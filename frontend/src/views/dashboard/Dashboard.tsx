@@ -17,7 +17,7 @@ import DashboardOverview from './DashboardOverview';
 import CatalogManagement from './CatalogManagement';
 import ReservationsManagement from './ReservationsManagement';
 import LoansManagement from './LoansManagement';
-import { ROLES_LABEL } from '../../types/auth';
+import { ROLES_LABEL, type UserRole } from '../../types/auth';
 
 type DashboardSection = 'overview' | 'catalog' | 'reservations' | 'loans';
 
@@ -99,7 +99,7 @@ export default function Dashboard() {
         <div className={styles.sidebarFooter}>
           <div style={{ marginBottom: 10, fontSize: '.8rem', color: '#a5b4fc' }}>
             <strong style={{ color: '#e0e7ff', display: 'block' }}>{fullName}</strong>
-            {ROLES_LABEL[user.role]}
+            {user?.role && ROLES_LABEL[user.role as UserRole]}
           </div>
           <button
             className={`${styles.navItem}`}
@@ -121,7 +121,7 @@ export default function Dashboard() {
             <div className={styles.topBarAvatar}>{initials}</div>
             <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
               <strong style={{ color: '#111827', fontSize: '.84rem' }}>{fullName}</strong>
-              <span style={{ fontSize: '.72rem' }}>{ROLES_LABEL[user.role]}</span>
+              <span style={{ fontSize: '.72rem' }}>{user?.role && ROLES_LABEL[user.role as UserRole]}</span>
             </span>
           </div>
         </div>
