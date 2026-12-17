@@ -155,6 +155,14 @@ export interface CreateFeedbackDTO {
 }
 
 export async function addFeedback(feedback: CreateFeedbackDTO) {
+  const feedbackExist = await prisma.feedback.findMany({
+    where: { userId: feedback.userId, bookId: feedback.bookId }
+  })
+
+  if (feedbackExist.length >= 1) {
+    throw new Error("Hai già aggiunto la tua recensione per questo libro");
+  }
+
   const newFeedback = await prisma.feedback.create({
     data: {
       rating: Math.round(Number(feedback.rating)),

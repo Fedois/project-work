@@ -33,7 +33,8 @@ export async function addFeedback(req: Request, res: Response, next: NextFunctio
       return res.status(401).json({ status: "error", message: "Utente non autenticato" });
     }
 
-    const { bookId, rating, comment, title } = req.body;
+    const bookId = req.params.id as string
+    const { rating, comment, title } = req.body;
 
     if (!bookId || rating === undefined || rating === null) {
       return res.status(400).json({ status: "error", message: "ID libro e valutazione sono obbligatori" });

@@ -46,7 +46,7 @@ export async function getBookById(id: string): Promise<Book> {
 }
 
 export async function addFeedback(feedback: Feedback): Promise<Feedback> {
-  const data = await apiFetch('/api/books/new-feedback', {
+  const data = await apiFetch(`/api/books/${feedback.bookId}/feedback`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

@@ -6,6 +6,6 @@ const router = Router();
 
 router.get("/", getBooks);
 router.get("/:id", getBookById);
-router.post("/new-feedback", authenticate, requireMember, addFeedback);
+router.post("/:id/feedback", authenticate, requireMember, addFeedback);
 
 export default router;

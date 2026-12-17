@@ -66,6 +66,11 @@ export default function FeedbackSection({ bookId, feedbacks, stats, onFeedbackAd
       return;
     }
 
+    if (sortedFeedbacks.find(f => f.user.id === user.id)) {
+      showToast('Hai già aggiunto una recensione per questo libro');
+      return
+    }
+
     setSubmittingReview(true);
 
     const newFeedback: Feedback = {
