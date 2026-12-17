@@ -44,7 +44,7 @@ function requireRoles(...allowedRoles: string[]) {
     if (!user || !['ADMIN', ...allowedRoles].includes(user.role)) {
       res.status(403).json({ 
         status: "error", 
-        message: `Accesso negato: richiesto ruolo ADMIN, ${allowedRoles.join(" o ")}` 
+        message: `Accesso negato: richiesto ruolo ADMIN o ${allowedRoles.join(" o ")}` 
       });
       return;
     }
@@ -53,7 +53,7 @@ function requireRoles(...allowedRoles: string[]) {
 }
 
 // Middleware that verifies whether the user has the LIBRARIAN role. Must be used after `authenticate`.
-export const requireLibrarian = requireRoles("LIBRARIAN")
+export const requireLibrarian = requireRoles("LIBRARIAN");
 
-// Middleware that verifies wheter the user has the MEMBER role. Must be used after `authenticate`.
+// Middleware that verifies whether the user has the MEMBER role. Must be used after `authenticate`.
 export const requireMember = requireRoles("MEMBER");

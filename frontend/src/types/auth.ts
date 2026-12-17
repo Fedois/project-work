@@ -50,3 +50,10 @@ export interface AuthContextType extends AuthState {
   }>;
   signOut: () => Promise<{ error: Error | null }>;
 }
+
+// UI Helper
+export const ROLES_LABEL = {
+  ADMIN: 'Amministratore',
+  LIBRARIAN: 'Bibliotecario',
+  MEMBER: 'Iscritto',
+} as const;

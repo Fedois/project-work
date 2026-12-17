@@ -5,6 +5,7 @@ import Logo from '../components/Logo';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import styles from './Navbar.module.css';
+import { ROLES_LABEL } from '../types/auth';
 
 const NAV_LINKS = [
   { label: 'Catalogo', href: '/#catalog' },
@@ -22,7 +23,7 @@ export default function Navbar() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const isLibrarianOrAdmin = user?.role === 'LIBRARIAN' || user?.role === 'ADMIN';
+  const isAdmin =user?.role === 'ADMIN';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -97,7 +98,7 @@ export default function Navbar() {
             </li>
           ))}
           {/* Dashboard link per bibliotecari/admin */}
-          {isLibrarianOrAdmin && (
+          {isAdmin && (
             <li>
               <Link to="/dashboard" className={styles.link} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                 <LayoutDashboard size={14} />
@@ -132,14 +133,14 @@ export default function Navbar() {
                   <div className={styles.dropdownUserInfo}>
                     <p className={styles.dropdownUserName}>{fullDisplayName}</p>
                     <p className={styles.dropdownUserEmail}>{user.email}</p>
-                    {isLibrarianOrAdmin && (
+                    {isAdmin && (
                       <p style={{ fontSize: '.72rem', color: '#7c3aed', fontWeight: 600, margin: '2px 0 0' }}>
-                        {user.role}
+                        {ROLES_LABEL[user.role]}
                       </p>
                     )}
                   </div>
 
-                  {isLibrarianOrAdmin && (
+                  {isAdmin && (
                     <Link
                       to="/dashboard"
                       className={styles.dropdownItem}
@@ -213,7 +214,7 @@ export default function Navbar() {
                 )}
               </li>
             ))}
-            {isLibrarianOrAdmin && (
+            {isAdmin && (
               <li>
                 <Link
                   to="/dashboard"
