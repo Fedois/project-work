@@ -1,8 +1,10 @@
 /* Toast notification banner */
 .toastNotice {
   position: fixed;
-  bottom: 48px;
-  right: 24px;
+  top: 10%;
+  left: 50%;
+  min-width: 300px;
+  transform: translateX(-50%);
   background: var(--neutral-900);
   color: #ffffff;
   padding: 14px 22px;
