@@ -196,7 +196,7 @@ export async function adminFulfillReservation(reservationId: string, dueDate: st
   });
 
   if (!reservation) throw new Error("Prenotazione non trovata");
-  if (reservation.book.quantity === 0) throw new Error("Libro non disponibile")
+  if (reservation.book.quantity <= 0) throw new Error("Libro non disponibile")
   if (reservation.status !== ReservationStatus.APPROVED) {
     throw new Error("Solo le prenotazioni in stato APPROVED possono essere evase");
   }
