@@ -320,7 +320,7 @@ sequenceDiagram
   1. L'utente naviga la Home Page — dove la sezione *"In evidenza"* (`GET /api/books?featured=true`) mostra i titoli selezionati (`isFeatured = true`) — oppure consulta il Catalogo filtrando per parola chiave, categoria o ordinamento (per titolo, anno o valutazione media). Tutte le copertine (sia con immagine `coverImagePath` sia con fallback editoriale tipografico) sono rese tramite il componente riutilizzabile tridimensionale **`Book3D`**.
   2. Cliccando su un volume, accede alla pagina di dettaglio (`/books/:id`) che espone la disponibilità, la scheda bibliografica con copertina 3D e le recensioni storiche aggregate.
   3. Se autenticato, l'utente può compilare il box di recensione selezionando un punteggio da 1 a 5 stelle, un titolo e un commento testuale.
-  4. L'invio invoca `POST /api/books/new-feedback`, protetta dai middleware `authenticate` e `requireMember`.
+  4. L'invio invoca `POST /api/books/:id/feedback`, protetta dai middleware `authenticate` e `requireMember`.
   5. Il backend registra il record `Feedback` associandolo all'ID utente verificato e aggiorna la vista con la nuova media calcolata dinamicamente.
 
 ---
@@ -338,7 +338,7 @@ La tabella seguente riassume l'interfaccia di comunicazione esposta dal backend:
 | `GET` | `/api/auth/me` | Autenticato | Ritorna il profilo dell'utente loggato (con refresh trasparente via `authenticate`) |
 | `GET` | `/api/books` | Pubblico | Ricerca e consultazione catalogo con filtri (`search`, `category`, `sortBy`, `featured`) |
 | `GET` | `/api/books/:id` | Pubblico | Scheda dettagliata del singolo volume e recensioni |
-| `POST` | `/api/books/new-feedback` | Autenticato (`authenticate` + `requireMember`) | Invio di valutazione (1–5 stelle) e commento |
+| `POST` | `/api/books/:id/feedback` | Autenticato (`authenticate` + `requireMember`) | Invio di valutazione (1–5 stelle) e commento |
 | `POST` | `/api/reservations` | Autenticato (`authenticate` + `requireMember`) | Creazione o riattivazione richiesta di prenotazione (`PENDING`) |
 | `GET` | `/api/reservations/my` | Autenticato (`authenticate` + `requireMember`) | Elenco prenotazioni e prestiti personali |
 | `GET` | `/api/reservations/check/:bookId` | Autenticato (`authenticate` + `requireMember`) | Verifica stato prenotazione per un dato libro |

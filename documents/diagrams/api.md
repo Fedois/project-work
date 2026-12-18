@@ -11,7 +11,7 @@ La tabella seguente riassume l'interfaccia di comunicazione esposta dal backend:
 | `GET` | `/api/auth/me` | Autenticato | Ritorna il profilo dell'utente loggato (con refresh trasparente via `authenticate`) |
 | `GET` | `/api/books` | Pubblico | Ricerca e consultazione catalogo con filtri (`search`, `category`, `sortBy`, `featured`) |
 | `GET` | `/api/books/:id` | Pubblico | Scheda dettagliata del singolo volume e recensioni |
-| `POST` | `/api/books/new-feedback` | Autenticato (`authenticate` + `requireMember`) | Invio di valutazione (1–5 stelle) e commento |
+| `POST` | `/api/books/:id/feedback` | Autenticato (`authenticate` + `requireMember`) | Invio di valutazione (1–5 stelle) e commento |
 | `POST` | `/api/reservations` | Autenticato (`authenticate` + `requireMember`) | Creazione o riattivazione richiesta di prenotazione (`PENDING`) |
 | `GET` | `/api/reservations/my` | Autenticato (`authenticate` + `requireMember`) | Elenco prenotazioni e prestiti personali |
 | `GET` | `/api/reservations/check/:bookId` | Autenticato (`authenticate` + `requireMember`) | Verifica stato prenotazione per un dato libro |
