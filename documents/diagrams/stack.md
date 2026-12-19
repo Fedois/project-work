@@ -1,6 +1,6 @@
 ## Stack tecnologico
 
-Il diagramma mostra l'architettura tecnologica della webapp e come i diversi livelli del sistema interagiscono tra loro: il frontend SPA (ospitato su Netlify con proxy reverse `/api/*` verso Render per mantenere i cookie *first-party*) comunica tramite richieste HTTP/JSON con il backend Express, che gestisce la logica di business, l'autenticazione via cookie `HttpOnly` e l'accesso ai dati tramite Prisma ORM. I dati vengono persistiti nel database PostgreSQL gestito su Supabase.
+Il diagramma mostra l'architettura tecnologica della webapp e come i diversi livelli del sistema interagiscono tra loro: il frontend SPA (ospitato su Netlify con proxy reverse `/api/*` verso Render per mantenere il contesto *first-party* delle chiamate) comunica tramite richieste HTTPS/JSON con il backend Express, che gestisce la logica di business, l'autenticazione via cookie `HttpOnly` e l'accesso ai dati tramite Prisma ORM. I dati vengono persistiti nel database PostgreSQL gestito su Supabase.
 
 ```mermaid
 flowchart TB
@@ -9,7 +9,7 @@ flowchart TB
     B -- Query & Transazioni ACID tramite Prisma --> C[("Database — Supabase (PostgreSQL)")]
     C -- Risultati delle query --> B
     n1["Catalogo, Vetrina In evidenza, Scheda libro, Le mie prenotazioni, Dashboard"]
-    n2["Route, Middleware Auth/RBAC, Cookie & Refresh, Controller, Servizi"]
+    n2["Route, Middleware Auth/RBAC (requireLibrarian / requireMember), Cookie & Refresh"]
     n3["Utenti, Libri (isFeatured), Prestiti, Prenotazioni, Feedback"]
 
     n1@{ shape: text}
@@ -35,7 +35,7 @@ flowchart LR
         UI["Interfaccia Utente<br>(React 19+<br>TypeScript + Vite)"]
         State["State Management<br>(Context API:<br>AuthContext,<br>ToastContext)"]
         Routing["Client Routing<br>(React Router v7 +<br>ProtectedRoute RBAC)"]
-        APIClient["API Client<br>(apiFetch)<br>+ Proxy _redirects /api/*"]
+        APIClient["API Client<br>(apiFetch no-store)<br>+ Proxy _redirects /api/*"]
     end
 
     subgraph AppTier["Livello Applicativo<br>(Backend REST API - Render)"]
@@ -60,6 +60,6 @@ flowchart LR
     Services --- ORM
     ORM --- PG
     Services -.-> AuthService
-    APIClient -- "HTTPS /api/* Same-Origin<br>JSON + Cookie HttpOnly<br>" --> Server
-    Server -- "HTTP 200/201/400/401/403/404<br>+ Set-Cookie" --> APIClient
+    APIClient -- "HTTPS /api/* Same-Origin<br>JSON + Cookie HttpOnly" --> Server
+    Server -- "HTTP 200/201/400/401/403/404<br>+ Set-Cookie (30gg)" --> APIClient
 ```

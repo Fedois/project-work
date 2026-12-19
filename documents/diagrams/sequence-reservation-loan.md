@@ -1,27 +1,27 @@
 ## Diagramma di Sequenza: Ciclo di Vita Prenotazione e Prestito
 
-Questo diagramma illustra lo scenario end-to-end che collega la richiesta di prenotazione inviata dall'utente (`MEMBER`) con la gestione, approvazione ed evasione in prestito da parte del bibliotecario (`LIBRARIAN`), fino alla restituzione finale con ripristino della copia disponibile.
+Questo diagramma illustra lo scenario end-to-end che collega la richiesta di prenotazione inviata dall'utente (`MEMBER` o `ADMIN`) con la gestione, approvazione ed evasione in prestito da parte del bibliotecario (`LIBRARIAN` o `ADMIN`), fino alla restituzione finale con ripristino della copia disponibile e pulizia della prenotazione.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Utente as Utente (MEMBER)
+    actor Utente as Utente (MEMBER / ADMIN)
     participant UI as Frontend (React UI)
     participant API as Backend (Express API)
     participant Auth as Auth Middleware
     participant Service as Admin & Reservation Services
     participant DB as Database (PostgreSQL / Prisma)
-    actor Biblio as Bibliotecario (LIBRARIAN)
+    actor Biblio as Bibliotecario (LIBRARIAN / ADMIN)
 
     %% Fase 1: Creazione Prenotazione
     Note over Utente, DB: FASE 1: Invio Richiesta Prenotazione
-    Utente->>UI: Clicca su "Prenota questo libro"
+    Utente->>UI: Clicca su "Prenota prestito"
     UI->>API: POST /api/reservations { bookId } (Cookie HttpOnly)
     API->>Auth: authenticate + requireMember
     Auth-->>API: Utente autenticato (res.locals.user)
     API->>Service: createOrUpdateReservation(userId, bookId)
-    Service->>DB: prisma.reservation.create({ status: 'PENDING' })
-    DB-->>Service: Reservation creata (status: PENDING)
+    Service->>DB: prisma.reservation.create/update({ status: 'PENDING' })
+    DB-->>Service: Reservation creata/aggiornata (status: PENDING)
     Service-->>API: 200 OK + dati prenotazione
     API-->>UI: Risposta JSON
     UI-->>Utente: Mostra Toast di conferma & stato "In attesa"
@@ -38,14 +38,14 @@ sequenceDiagram
     Service-->>API: 200 OK + lista
     API-->>UI: Risposta JSON
     UI-->>Biblio: Visualizza lista richieste in sospeso
-    Biblio->>UI: Clicca "Approva"
+    Biblio->>UI: Clicca "Approva" e conferma
     UI->>API: PATCH /api/admin/reservations/:id/status { status: 'APPROVED' }
     API->>Auth: authenticate + requireLibrarian
     API->>Service: adminUpdateReservationStatus(id, 'APPROVED')
-    Service->>DB: prisma.reservation.update(status: 'APPROVED')
+    Service->>DB: prisma.reservation.update({ status: 'APPROVED' })
     DB-->>Service: Reservation aggiornata
     Service-->>API: 200 OK
-    API-->>UI: Notifica esito
+    API-->>UI: Aggiornamento UI
     UI-->>Biblio: Badge aggiornato a "Approvata"
 
     %% Fase 3: Evasione e Creazione Prestito
@@ -54,6 +54,7 @@ sequenceDiagram
     UI->>API: POST /api/admin/reservations/:id/fulfill { dueDate }
     API->>Auth: authenticate + requireLibrarian
     API->>Service: adminFulfillReservation(reservationId, dueDate)
+    Service->>DB: Verifica status == 'APPROVED' e book.quantity > 0
     Note over Service, DB: prisma.$transaction ([Loan.create, Reservation.update, Book.update])
     Service->>DB: 1. INSERT INTO Loan (userId, bookId, dueDate, loanDate)<br/>2. UPDATE Reservation SET status = 'FULFILLED'<br/>3. UPDATE Book SET quantity = quantity - 1
     DB-->>Service: Commit Transazione completato con successo
@@ -74,4 +75,3 @@ sequenceDiagram
     API-->>UI: Risposta JSON
     UI-->>Biblio: Badge "Restituito" & copie disponibili ripristinate a catalogo
 ```
-
