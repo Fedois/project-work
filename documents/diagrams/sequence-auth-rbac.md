@@ -25,7 +25,7 @@ sequenceDiagram
     Supa-->>Backend: Token JWT (access_token 1h, refresh_token)
     Backend->>DB: prisma.user.findUnique({ where: { email } })
     DB-->>Backend: Dati Utente & Ruolo (MEMBER / LIBRARIAN / ADMIN)
-    Backend-->>Browser: 200 OK + Set-Cookie: sb_access_token & sb_refresh_token (HttpOnly, Secure, SameSite: none in prod, 30gg)
+    Backend-->>Browser: 200 OK + Set-Cookie: sb_access_token & sb_refresh_token (HttpOnly, Secure, SameSite: lax in prod, 30gg)
     Browser-->>Utente: Stato salvato in AuthContext (LIBRARIAN rediretto a "/dashboard")
 
     %% Scenario 2: Verifica Sessione & Refresh Trasparente

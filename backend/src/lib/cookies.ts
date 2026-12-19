@@ -5,11 +5,10 @@ export const COOKIE_REFRESH_TOKEN = "sb_refresh_token";
 const SESSION_COOKIE_MAX_AGE_MS = 30 * 24 * 3600 * 1000; // 30 days
 
 function getCookieOptions() {
-  const isProd = process.env.NODE_ENV === "production";
   return {
     httpOnly: true,
-    secure: isProd,
-    sameSite: (isProd ? "none" : "lax") as "none" | "lax",
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax" as const,
     path: "/",
   };
 }

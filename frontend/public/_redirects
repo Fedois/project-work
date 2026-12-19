@@ -1,4 +1,6 @@
-# Proxy /api/* to the Render backend so session cookies remain first-party (compatible with Safari ITP & strict browsers)
+# Proxy /api/* to the Render backend to keep API calls same-origin from the browser's perspective
+# (mitigates cross-site cookie issues with Safari ITP and strict privacy settings).
+# Without this proxy (cross-origin frontend/backend), cookies.ts would generally need SameSite=None
 /api/*  https://project-work-jpor.onrender.com/api/:splat  200!
 
 # Fallback for React Router client-side routes
